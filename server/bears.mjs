@@ -27,26 +27,34 @@ function build(b,now){
   const kind=b.kind
   check(kinds.includes(kind))
   const size=['quiz','match','flags','vote'].includes(kind)?b.size:0
-  check(size===0?!['quiz','match','flags','vote'].includes(kind):[5,10].includes(size))
+  check(size===0?!['quiz','match','flags','vote'].includes(kind):[5,10,20].includes(size))
   const unlock=['birthday','stars','letter'].includes(kind)?b.unlock||0:0
   if(unlock||kind==='birthday'||kind==='letter')check(Number.isSafeInteger(unlock)&&unlock>now&&unlock<=now+day*731,'time')
   const names=kind==='vote'&&Array.isArray(b.names)?b.names.map(n=>str(n,24,true)):[]
   if(kind==='vote')check(names.length>=2&&names.length<=10&&new Set(names).size===names.length)
   const g={id:token(),kind,size,unlock,names,name:str(b.name,30,true),rows:[],closed:false,created:now}
   if(kind==='letter')g.letter=str(b.letter,800,true)
-  if(kind==='quiz'&&b.custom){
-    check(Array.isArray(b.options)&&b.options.length===4)
-    g.custom=str(b.custom,90,true)
-    g.options=b.options.map(o=>str(o,40,true))
-    check(new Set(g.options).size===4)
+  if(size){
+    if(b.order!==undefined){
+      check(Array.isArray(b.order)&&b.order.length===size&&new Set(b.order).size===size)
+      check(b.order.every(i=>Number.isInteger(i)&&i>=0&&i<20))
+      g.order=b.order
+    }
+    if(kind==='vote'){
+      if(b.answers?.length)g.rows.push({name:g.name,id:token(),at:now,answers:answers(g,b.answers),message:'',gift:'',photo:''})
+    }else g.key=answers(g,b.answers)
+  }else if(b.picks){
+    const limits={birthday:[4,4,3],stars:[3,3],pet:[3,3],letter:[3,3,3]}[kind]
+    check(Array.isArray(b.picks)&&b.picks.length===limits.length)
+    check(b.picks.every((v,i)=>Number.isInteger(v)&&v>=0&&v<limits[i]))
+    if(kind!=='letter')g.picks=b.picks
   }
-  if(size&&kind!=='vote')g.key=answers(g,b.answers)
   return g
 }
 function view(g,owner,now){
   const {id,kind,size,unlock,names,name,closed,custom,options}=g
   const locked=unlock>now
-  const data={id,kind,size,unlock,names,name,closed,custom,options,locked,count:g.rows.length,now}
+  const data={id,kind,size,unlock,names,name,closed,custom,options,order:g.order,picks:g.picks,locked,count:g.rows.length,now}
   if(kind==='letter'&&!locked)data.letter=g.letter
   if(kind==='pet'){
     data.days=new Set(g.rows.map(r=>Math.floor(r.at/day))).size

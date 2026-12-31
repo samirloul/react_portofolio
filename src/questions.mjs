@@ -48,3 +48,73 @@ vote:[
 'Wie zou op Mars wonen?|Who would live on Mars?|مين بيسكن عالمريخ؟',
 'Wie maakt de beste selfies?|Who takes the best selfies?|مين أحلى سيلفي؟'
 ]}
+
+// Append only. Existing invitations refer to these positions.
+sets.quiz.push(
+'Mijn favoriete dessert?|My favourite dessert?|حلوياتي المفضلة؟;Chocoladetaart|Chocolate cake|كيكة شوكولا;Aardbeientaart|Strawberry tart|تارت فريز;IJs|Ice cream|بوظة;Baklava|Baklava|بقلاوة',
+'Welke sport kies ik?|My sport?|شو رياضتي؟;Voetbal|Football|كرة قدم;Zwemmen|Swimming|سباحة;Fietsen|Cycling|دراجة;Fitness|Gym|حديد',
+'Wat staat er in mijn vaas?|Flowers for me?|شو وردتي؟;Rozen|Roses|جوري;Lavendel|Lavender|لافندر;Zonnebloemen|Sunflowers|دوار الشمس;Madeliefjes|Daisies|أقحوان',
+'Welke superkracht wil ik?|My superpower?|شو قوتي الخارقة؟;🪽 Vliegen|🪽 Flying|🪽 طيران;🫥 Onzichtbaar|🫥 Invisibility|🫥 اختفاء;🧠 Gedachten lezen|🧠 Mind reading|🧠 قراءة الأفكار;⏳ Tijdreizen|⏳ Time travel|⏳ سفر بالزمن',
+'Hoe kom ik tot rust?|How do I unwind?|كيف بروق؟;🎧 Muziek|🎧 Music|🎧 موسيقى;📖 Lezen|📖 Reading|📖 قراءة;🚶 Wandelen|🚶 Walking|🚶 مشي;🛁 Bad|🛁 Bath|🛁 حمام',
+'Mijn favoriete ontbijt?|My breakfast?|فطوري المفضل؟;🥞 Pannenkoeken|🥞 Pancakes|🥞 بان كيك;🍳 Ei|🍳 Eggs|🍳 بيض;🥐 Croissant|🥐 Croissant|🥐 كرواسون;🧆 Falafel|🧆 Falafel|🧆 فلافل',
+'Mijn plek in de groep?|My role in the group?|شو دوري بالشلة؟;🤡 Grappenmaker|🤡 Joker|🤡 المضحك;🗺️ Planner|🗺️ Planner|🗺️ المخطط;🤫 Stille|🤫 Quiet one|🤫 الهادي;🫶 Luisteraar|🫶 Listener|🫶 المستمع',
+'Waar ben ik bang voor?|My biggest fear?|شو بخاف منه؟;🕷️ Spinnen|🕷️ Spiders|🕷️ عناكب;🌊 Diep water|🌊 Deep water|🌊 الغرق;🪂 Hoogte|🪂 Heights|🪂 المرتفعات;🌑 Donker|🌑 Darkness|🌑 العتمة',
+'Wat wil ik leren?|What would I learn?|شو بدي اتعلم؟;🎸 Gitaar|🎸 Guitar|🎸 غيتار;🗣️ Een taal|🗣️ A language|🗣️ لغة;🍳 Koken|🍳 Cooking|🍳 طبخ;📷 Fotografie|📷 Photography|📷 تصوير',
+'Mijn favoriete cadeau?|My favourite gift?|شو هديتي المفضلة؟;✉️ Brief|✉️ Letter|✉️ رسالة;🎟️ Concert|🎟️ Concert|🎟️ حفلة;👟 Sneakers|👟 Sneakers|👟 حذاء;🧸 Knuffel|🧸 Teddy|🧸 دبدوب'
+)
+sets.match.push(
+'Lunch|Lunch|غدا;🍕 Pizza;🍔 Burger|🍔 Burger|🍔 برغر',
+'Op reis|On a trip|بالسفر;🏝️ Strand|🏝️ Beach|🏝️ بحر;🏔️ Bergen|🏔️ Mountains|🏔️ جبال',
+'Huisdier|Pet|حيوان أليف;🐱 Kat|🐱 Cat|🐱 بسة;🐶 Hond|🐶 Dog|🐶 كلب',
+'Dessert|Dessert|تحلاية;🍰 Taart|🍰 Cake|🍰 كيك;🍦 IJs|🍦 Ice cream|🍦 بوظة',
+'Welke sport?|Which sport?|أي رياضة؟;⚽ Voetbal|⚽ Football|⚽ كرة قدم;🏊 Zwemmen|🏊 Swimming|🏊 سباحة',
+'Voor onderweg|On the go|عالطريق;☕ Koffie|☕ Coffee|☕ قهوة;🍵 Thee|🍵 Tea|🍵 شاي',
+'Samen wonen|Live together|نسكن سوا;🏡 Dorp|🏡 Village|🏡 قرية;🌆 Stad|🌆 City|🌆 مدينة',
+'Verrassing|Surprise|مفاجأة;💐 Bloemen|💐 Flowers|💐 ورد;🫂 Knuffel|🫂 Hug|🫂 حضن',
+'Een vrije dag|Day off|يوم عطلة;🎮 Gamen|🎮 Gaming|🎮 لعب;🚲 Fietsen|🚲 Cycling|🚲 دراجة',
+'Samen weg|Getaway|رحلة;🏕️ Kamperen|🏕️ Camping|🏕️ تخييم;✈️ Vliegen|✈️ Fly|✈️ طيران'
+)
+sets.flags.push(
+'Vraagt voor het delen van een foto|Asks before sharing a photo|بيستأذن قبل نشر الصورة',
+'Zegt elk plan op het laatste moment af|Always cancels last minute|دايماً بيلغي بآخر لحظة',
+'Onthoudt je bestelling|Remembers your order|بيتذكر طلبك',
+'Maakt grappen over je onzekerheden|Jokes about your insecurities|بيمزح عن نقاط ضعفك',
+'Heeft graag tijd alleen|Likes time alone|بيحب يقعد لحاله',
+'Leent je spullen zonder te vragen|Borrows things without asking|بياخد أغراضك بلا إذن',
+'Komt met soep als je ziek bent|Brings soup when you’re sick|بيجيب شوربة لما تمرض',
+'Laat je altijd betalen|Always lets you pay|دايماً بيخليك تدفع',
+'Waarschuwt als het later wordt|Texts when running late|بيخبرك لما يتأخر',
+'Wil samen een account delen|Wants a shared account|بدو حساب مشترك'
+)
+sets.vote.push(
+'Wie zou een café openen?|Who would open a café?|مين بيفتح كافيه؟',
+'Wie redt een verdwaalde kat?|Who rescues a lost cat?|مين بينقذ بسة ضايعة؟',
+'Wie zingt het hardst in de auto?|Who sings loudest in the car?|مين بيغني بصوت عالي بالسيارة؟',
+'Wie plant een verrassingsfeest?|Who plans a surprise party?|مين بيخطط لحفلة مفاجأة؟',
+'Wie verdwaalt zelfs met navigatie?|Who gets lost even with GPS?|مين بضيع حتى مع الخريطة؟',
+'Wie antwoordt na drie dagen?|Who replies three days later?|مين بيرد بعد تلات أيام؟',
+'Wie deelt de laatste friet?|Who shares the last fry?|مين بيشارك آخر حبة بطاطا؟',
+'Wie boekt spontaan een vlucht?|Who books a flight on a whim?|مين بيحجز طيارة فجأة؟',
+'Wie wint elke discussie?|Who wins every debate?|مين بيربح كل نقاش؟',
+'Wie organiseert een reünie?|Who organises a reunion?|مين بيجمع الشلة؟'
+)
+export const cards={
+ birthday:[
+ 'Welke taart kies je?|Pick your cake|أي كيكة؟;Chocolade|Chocolate|شوكولا;Aardbei|Strawberry|فريز;IJs|Ice cream|بوظة;Baklava|Baklava|بقلاوة',
+ 'Hoe vieren we het?|How do we celebrate?|كيف منحتفل؟;🎮 Gameavond|🎮 Game night|🎮 ليلة ألعاب;🍿 Filmavond|🍿 Movie night|🍿 ليلة أفلام;🪩 Feestje|🪩 Party|🪩 حفلة;🏖️ Stranddag|🏖️ Beach day|🏖️ يوم عالبحر',
+ 'Wat wil je van je vrienden horen?|Ask your friends for…|شو بدك من رفقاتك؟;🎁 Een wens|🎁 A wish|🎁 أمنية;🌹 Een herinnering|🌹 A memory|🌹 ذكرى;🎈 Een plan|🎈 A plan|🎈 خطة'
+ ],
+ stars:[
+ 'Kies je sterrenhemel|Pick a sky|اختار سماك;🌌 Melkweg|🌌 Milky Way|🌌 درب التبانة;🌅 Avondgloed|🌅 Sunset|🌅 غروب;🌠 Sterrenregen|🌠 Meteor shower|🌠 شهب',
+ 'Wat mag er schitteren?|What should shine?|شو بدك يلمع؟;⭐ Compliment|⭐ Compliment|⭐ مجاملة;🌙 Geheim|🌙 Secret|🌙 سر;☄️ Herinnering|☄️ Memory|☄️ ذكرى'
+ ],
+ pet:[
+ 'Waar woont Bruno?|Where does Bruno live?|وين ساكن برونو؟;🏖️ Strand|🏖️ Beach|🏖️ البحر;🏔️ Bergen|🏔️ Mountains|🏔️ الجبال;🏕️ Camping|🏕️ Campsite|🏕️ مخيم',
+ 'Wat krijgt Bruno?|Bruno’s snack?|شو بياكل برونو؟;🍓 Aardbei|🍓 Berry|🍓 فريز;🍯 Honing|🍯 Honey|🍯 عسل;🍪 Koekje|🍪 Cookie|🍪 بسكوت'
+ ],
+ letter:[
+ 'Hoe begin je?|Start your letter|كيف بتبدأ؟;💌 Hé lieverd,|💌 Hey sweetheart,|💌 يا غالي،;🧸 Hé maatje,|🧸 Hey bestie,|🧸 يا رفيقي،;🌻 Lieve jij,|🌻 Dear you,|🌻 يا حلو،',
+ 'Wat wil je zeggen?|What’s on your mind?|شو حابب تقول؟;Ik ben trots op je.|I’m proud of you.|أنا فخور فيك.;Ik mis je lach.|I miss your laugh.|اشتقت لضحكتك.;Bedankt dat je er bent.|Thanks for being here.|شكراً لوجودك.',
+ 'Hoe sluit je af?|Sign off|كيف بتختم؟;Een dikke knuffel!|Sending a big hug!|حضن كبير!;Tot ons volgende avontuur!|Until our next adventure!|للمغامرة الجاية!;Ik sta altijd achter je.|I’ve got your back.|أنا دايماً معك.'
+ ]
+}

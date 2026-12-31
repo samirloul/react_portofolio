@@ -39,12 +39,12 @@ for(const kind of ['quiz','flags','match','vote','birthday','stars','letter','pe
  open()
  }
  assert.equal((await run({...play,...game})).rows,undefined)
- const row=(await start()(manage)).rows[0]
+ const row=(await start()(manage)).rows.at(-1)
  assert.equal(row.message,'PRIVATE')
  await run({...game,action:'toggle'})
  await assert.rejects(run(send),/closed/)
  await run({...game,action:'remove',row:row.id})
- assert.equal((await run(manage)).count,0)
+ assert.equal((await run(manage)).count,kind==='vote'?1:0)
  await run({...game,action:'delete'})
  await assert.rejects(run(play),/missing/)
  })
@@ -59,9 +59,31 @@ test('concurrency, countdown and validation',async t=>{
  assert.equal((await run({...game,action:'manage'})).count,10)
  await assert.rejects(service({})({action:'create',kind:'stars',name}),/storage/)
 })
-test('40 multilingual prompts',()=>{
+test('80 multilingual prompts',()=>{
  for(const qs of Object.values(sets)){
- assert.equal(qs.length,10)
+ assert.equal(qs.length,20)
  for(const q of qs)assert.equal(q.split(';')[0].split('|').length,3)
  }
+})
+test('shared question order, 20 answers, no private answers in the invite',async t=>{
+ const {run}=await setup(t)
+ const order=Array.from({length:20},(_,i)=>19-i)
+ const b={action:'create',kind:'quiz',name,order,size:20,answers:order.map(i=>i%4)}
+ const {id}=await run(b)
+ const invite=await run({action:'play',id})
+ assert.deepEqual(invite.order,order)
+ assert.equal(invite.key,undefined)
+ assert.equal((await run({action:'send',id,name,answers:b.answers})).score,20)
+ await assert.rejects(run({...b,order:order.map(()=>0)}),/invalid/)
+})
+test('card selections are validated and letter choices cannot leak',async t=>{
+ const {run}=await setup(t)
+ const b={action:'create',kind:'birthday',name,picks:[3,2,1],unlock:2000}
+ const {id}=await run(b)
+ assert.deepEqual((await run({action:'play',id})).picks,b.picks)
+ await assert.rejects(run({...b,picks:[0,0,3]}),/invalid/)
+ const letter=await run({...b,kind:'letter',letter:'SECRET',picks:[2,0,1]})
+ const view=await run({action:'play',id:letter.id})
+ assert.equal(view.picks,undefined)
+ assert.equal(view.letter,undefined)
 })

@@ -7,7 +7,7 @@ import path from 'node:path'
 const run=service({dir:path.join(os.homedir(),'.bearly-local')})
 const files={
  '/bear.css':'src/bear.css','/bears.mjs':'src/bears.mjs','/questions.mjs':'src/questions.mjs',
- ...Object.fromEntries(['friends.webp','hug.mp4','dance.mp4','rain.mp4','cake.mp4'].map(n=>['/bear/'+n,'public/bear/'+n]))
+ ...Object.fromEntries(['set0.webp','set1.webp','set2.webp','friends.webp','hug.mp4','dance.mp4','rain.mp4','cake.mp4'].map(n=>['/bear/'+n,'public/bear/'+n]))
 }
 createServer(async(req,res)=>{
  const send=(type,data,status=200)=>{
