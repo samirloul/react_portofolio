@@ -107,7 +107,7 @@ export function startDuel(ui,code){
    const message=duo?(score[0]===score[1]?tie:player+' '+(score[0]>score[1]?1:2)+' '+t('wint!|wins!|فاز!')):
      target?(turns===target?tie:turns<target?t('Je wint!|You win!|فزت!'):t('Volgende keer pak je ze!|You’ll get them next time!|المرة الجاية بتفوز!')):
      t('Alle paren gevonden!|All pairs found!|لقيت كل الأزواج!')
-   screen(video('dance')+`<h1>${message}</h1><h2>${duo?score.join(' – '):turns+' '+movesLabel}</h2>`+
+   screen(video('champions')+`<h1>${message}</h1><h2>${duo?score.join(' – '):turns+' '+movesLabel}</h2>`+
     (!duo?`<p>${t('Persoonlijk record|Personal best|أفضل نتيجة')} · ${best} ${movesLabel}</p>`+button('duelShare','Daag een vriend uit|Challenge a friend|تحدّى رفيقك'):'')+
     button('again','Nog een ronde|Play again|جولة كمان','soft')+button('options','Instellingen|Options|خيارات','quiet'))
    if(!duo)click('#duelShare',()=>share(base+'#new/duel/'+[seed,pack,count,turns].join('-'),title+' · '+turns+' '+movesLabel+' · '+t('Kun jij het beter?|Can you beat me?|بتقدر تتفوق علي؟')))

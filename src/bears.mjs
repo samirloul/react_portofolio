@@ -112,7 +112,7 @@ const go=h=>{if(location.hash==='#'+h)route();else location.hash=h}
 const title=k=>t(games[k][1])
 const cover=k=>k==='day'?tile(144):k==='duel'?tile(145):k==='winter'?tile(140):tile(48+Object.keys(games).indexOf(k))
 const intro=k=>`<div class="art">${cover(k)}</div><h1>${title(k)}</h1>`
-const video=k=>`<video muted playsinline loop ${matchMedia('(prefers-reduced-motion: reduce)').matches?'controls':'autoplay'} poster="/bear/friends.webp" src="/bear/${k}.mp4"></video>`
+const video=k=>`<video muted playsinline loop ${matchMedia('(prefers-reduced-motion: reduce)').matches?'controls':'autoplay'} poster="/bear/${['surprise','together','champions','goodbye'].includes(k)?k:'friends'}.webp" src="/bear/${k}.mp4"></video>`
 const date=n=>new Date(n).toLocaleString(lang,{dateStyle:'medium',timeStyle:'short'})
 const inviteCopy={
  day:'Jij kiest, ik kies. Wat wordt ons dagje uit?|Let’s pick our perfect day together!|خلينا نختار يومنا سوا!',
@@ -320,7 +320,9 @@ function itinerary(plan){
 function result(g,r,b){
  musicKind=r.score!==undefined&&r.score/g.size<.6?"rain":g.kind
  const scored=r.score!==undefined,n=r.score/g.size
- const clip=!scored?g.kind==='birthday'?'cake':'dance':n===1?'hug':n<.6?'rain':'dance'
+ const clip=scored
+   ? n===1?'together':n<.6?'goodbye':n>=.8?'champions':'dance'
+   : ({birthday:'surprise',letter:'surprise',stars:'surprise',vote:'champions',pet:'hug'}[g.kind]||'dance')
  const msg=!scored?g.locked?'Veilig ingepakt! 🤫|Sealed up! 🤫|خبّيناها منيح 🤫':'Verstuurd! 💌|Sent! 💌|وصلت 💌':n===1?'Twee beren, één brein!|Two bears, one brain!|دبّين وعقل واحد!':n<.6?g.kind==='quiz'?'Ik pak mijn koffers… 🥲|I’m packing my bags… 🥲|خلص عم لمّ غراضي 🥲':'Tegenpolen!|Opposites!|عكس بعض!':'Jij mag blijven! 🫶|You can stay! 🫶|خلص بتضل معنا 🫶'
  const label=scored?(['quiz','winter'].includes(g.kind)?r.score+'/'+g.size:Math.round(n*100)+'%'):''
  const shared=r.same>=0&&g.kind==='match'?question(g,r.same):null
@@ -343,8 +345,8 @@ function result(g,r,b){
    round(own,own)
  })
  if($('#say'))click('#say',()=>{if(mute())$('#sound').click();speak(msg)})
- if(clip!=='rain')celebrate()
- notes(clip==='rain'?[440,392,330,247]:[523,659,784,1047,784,1047])
+ if(clip!=='goodbye')celebrate()
+ notes(clip==='goodbye'?[440,392,330,247]:[523,659,784,1047,784,1047])
  if(scored)click('#share',()=>share(invitation(g.id),''+label+' · '+title(g.kind)))
 }
 async function share(url,text){
