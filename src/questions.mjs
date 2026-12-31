@@ -118,3 +118,11 @@ export const cards={
  'Hoe sluit je af?|Sign off|كيف بتختم؟;Een dikke knuffel!|Sending a big hug!|حضن كبير!;Tot ons volgende avontuur!|Until our next adventure!|للمغامرة الجاية!;Ik sta altijd achter je.|I’ve got your back.|أنا دايماً معك.'
  ]
 }
+
+sets.winter=[
+ 'Wat drink ik na een sneeuwballengevecht?|My drink after a snowball fight?|شو بشرب بعد اللعب بالتلج؟;Warme choco|Hot chocolate|شوكولا سخنة;Warme appelsap|Hot apple juice|عصير تفاح ساخن;Latte|Latte|لاتيه;Muntthee|Mint tea|شاي بالنعناع',
+ 'Mijn ideale winterdag?|My perfect winter day?|شو أحلى يوم شتوي عندي؟;Sneeuwpop maken|Build a snowman|رجل تلج;Schaatsen|Ice skating|تزلج;Film op de bank|Movie night|فيلم بالبيت;Kerstmarkt|Christmas market|سوق الميلاد',
+ 'Wat pak ik als eerste?|My first sweet treat?|شو بختار أول شي؟;Gemberkoek|Gingerbread|بسكوت زنجبيل;Oliebollen|Dutch doughnuts|لقيمات هولندية;Kerststronk|Chocolate log|كيكة شوكولا;Appeltaart|Apple pie|فطيرة تفاح',
+ 'Welk pakje zou ik openmaken?|Which gift would I open?|أي هدية بفتح؟;Rood|Red|أحمر;Groen|Green|أخضر;Blauw|Blue|أزرق;Goud|Gold|ذهبي',
+ 'Waar wil ik samen wakker worden?|Where should we wake up?|وين بتحب نفيق سوا؟;Sneeuwbos|Snowy forest|غابة مثلجة;Bergen|Mountains|جبال;Parijs|Paris|باريس;Tent|Campsite|مخيم'
+]

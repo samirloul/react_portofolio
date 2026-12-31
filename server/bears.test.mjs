@@ -13,7 +13,7 @@ async function setup(t){
  const start=()=>service({dir,clock:()=>now})
  return {run:start(),start,open:()=>{now=2000}}
 }
-for(const kind of ['quiz','flags','match','vote','birthday','stars','letter','pet']){
+for(const kind of ['quiz','winter','flags','match','vote','birthday','stars','letter','pet']){
  test(kind,async t=>{
  const {run,start,open}=await setup(t)
  const size=sets[kind]?5:0
@@ -59,9 +59,9 @@ test('concurrency, countdown and validation',async t=>{
  assert.equal((await run({...game,action:'manage'})).count,10)
  await assert.rejects(service({})({action:'create',kind:'stars',name}),/storage/)
 })
-test('80 multilingual prompts',()=>{
+test('85 multilingual prompts',()=>{
  for(const qs of Object.values(sets)){
- assert.equal(qs.length,20)
+ assert.equal(qs.length,qs===sets.winter?5:20)
  for(const q of qs)assert.equal(q.split(';')[0].split('|').length,3)
  }
 })

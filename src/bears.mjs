@@ -1,4 +1,5 @@
 import './bear.css'
+import {winterScene} from './winter.mjs'
 import {sets,cards} from './questions.mjs'
 
 const $=s=>document.querySelector(s)
@@ -17,7 +18,8 @@ const games={
  vote:['🏆','Wie van ons?|Who would…?|مين فينا؟','Stem op je vrienden|Vote with friends|صوّت لرفقاتك','#ffdab9'],
  flags:['🚩','Red flag?','Vergelijk je grenzen|Compare your takes|قارنوا آراءكن','#ccecd6'],
  letter:['💌','Open op…|Open on…|افتح بتاريخ…','Een brief voor later|A letter for later|رسالة لبعدين','#ffced2'],
- pet:['🧸','Onze beer|Our bear|دبدوبنا','Voer Bruno elke dag|Feed Bruno daily|طعمي برونو كل يوم','#f4e3ba']
+ pet:['🧸','Onze beer|Our bear|دبدوبنا','Voer Bruno elke dag|Feed Bruno daily|طعمي برونو كل يوم','#f4e3ba'],
+ winter:['','Winterquiz|Winter quiz|تحدي الشتا','5 winterfavorieten|5 winter favourites|٥ اختيارات شتوية','#c9ece5']
 }
 const api=(import.meta.env.VITE_API_BASE_URL||'').trim().replace(/\/+$/,'').replace(/\/api$/,'')+'/api/bears'
 const base=location.origin+'/games'
@@ -105,11 +107,12 @@ const submit=f=>{$('form').onsubmit=e=>{e.preventDefault();if(!busy)f()}}
 const val=id=>$('#'+id).value.trim()
 const go=h=>{if(location.hash==='#'+h)route();else location.hash=h}
 const title=k=>t(games[k][1])
-const cover=k=>tile(48+Object.keys(games).indexOf(k))
+const cover=k=>k==='winter'?tile(140):tile(48+Object.keys(games).indexOf(k))
 const intro=k=>`<div class="art">${cover(k)}</div><h1>${title(k)}</h1>`
 const video=k=>`<video muted playsinline loop ${matchMedia('(prefers-reduced-motion: reduce)').matches?'controls':'autoplay'} poster="/bear/friends.webp" src="/bear/${k}.mp4"></video>`
 const date=n=>new Date(n).toLocaleString(lang,{dateStyle:'medium',timeStyle:'short'})
 const inviteCopy={
+ winter:'Welke vijf winterfavorieten kies ik? Raad ze allemaal!|Can you guess all five of my winter favourites?|بتعرف شو أكتر خمس شغلات بحبها بالشتا؟',
  quiz:'Hoe goed ken je me? Klop mijn vrienden!|How well do you know me? Beat my friends!|قديش بتعرفني؟ تحدّى رفقاتي!',
  birthday:'Laat een wens achter. Ik mag pas op mijn verjaardag kijken!|Leave me a wish. I can only open it on my birthday!|اتركلي أمنية بفتحها بعيد ميلادي!',
  match:'Zou jij hetzelfde kiezen als ik?|Would you choose the same as me?|بتختار نفس اختياراتي؟',
@@ -130,11 +133,13 @@ function screen(body,wide=false){
  root.innerHTML=`<header><a href="#home" class="brand">${tile(50)} Bearly Friends</a>
  <button id="music" aria-label="${t('Muziek|Music|موسيقى')}" aria-expanded="false">♫</button>
  <div id="mix" hidden>${field('Soundtrack|Soundtrack|الموسيقى',`<select id="track">${['Per spel|By game|حسب اللعبة','Velvet Café','Moon Letters','Sun Picnic','Uit|Off|إيقاف'].map((label,i)=>`<option value="${i}" ${i===mixChoice()?'selected':''}>${t(label)}</option>`).join('')}</select>`)}</div>
- <button id="theme"  aria-label="${t('Thema|Theme|المظهر')}">◐</button>
+ <button id="snow" aria-label="${t('Winterthema|Winter theme|أجواء الشتاء')}">❄</button>
+ <button id="theme"   aria-label="${t('Thema|Theme|المظهر')}">◐</button>
  <button id="sound" aria-label="${t('Geluid|Sound|الصوت')}">${mute()?'×':'◖))'}</button>
  <select aria-label="Language" id="lang">${langs.map(l=>`<option value="${l}" ${l===lang?'selected':''}>${l.toUpperCase()}</option>`).join('')}</select></header>
  <main class="${wide?'wide':'panel'}">${body}<div role="status" id="alert"></div></main>
  <footer><a href="#home">⌂ ${t('Spelen|Play|العب')}</a><a href="#mine">${t('Mijn games|My games|ألعابي')}</a></footer>`
+ winter.bind($('#snow'))
  $('#lang').onchange=e=>{localStorage.bearLang=lang=e.target.value;route()}
  click('#music',()=>{
    $('#mix').hidden=!$('#mix').hidden
@@ -149,7 +154,7 @@ function screen(body,wide=false){
  syncMusic()
  click('#sound',()=>{localStorage.bearMute=mute()?'0':'1';if(mute())window.speechSynthesis?.cancel();$('#sound').textContent=mute()?'×':'◖))';notes([660,880]);syncMusic()})
  click('#theme',()=>{localStorage.bearTheme=document.body.classList.toggle('dark')?'dark':''})
- scrollTo(0,0)
+ root.scrollTop=0;scrollTo(0,0)
 }
 document.body.classList.toggle('dark',localStorage.bearTheme==='dark')
 document.addEventListener('click',e=>{if(e.target.closest('button,a')&&!e.target.closest('.pick'))notes([625])})
@@ -158,9 +163,10 @@ function home(){
  screen(`<section class="hero"><div><b>BRUNO & LUNA</b><h1>${t('Jij, ik & een spelletje?|You, me & a game?|أنا وإنت ولعبة؟')}</h1>
  ${small('Kies een spel en stuur je link. Geen account nodig.|Pick a game. Send the link. No signup.|اختار لعبة وابعت الرابط بلا تسجيل.')}
  <a class="primary" href="#new/quiz">${t('Start een quiz|Start a quiz|ابدأ تحدّي')} ↗</a></div>
- <img src="/bear/friends.webp" alt="Bruno & Luna"></section>
+ <img src="${winter.cover()}" alt="Bruno & Luna"></section>
+ <a class="seasonal" href="#new/winter">${tile(135)}<div><b>${t('Winterquiz|Winter quiz|تحدي الشتا')}</b><small>${t('5 fotovragen · Daag je vrienden uit|5 photos · Challenge your friends|٥ أسئلة بالصور · تحدّى رفقاتك')}</small></div><strong>↗</strong></a>
  <div class="row"><h2>${t('Kies je spel|Pick a game|اختار لعبتك')}</h2><a href="#mine">${t('Mijn games|My games|ألعابي')} ↗</a></div>
- <div class="grid">${Object.entries(games).map(([k,[emoji,label,sub,color]])=>`<a href="#new/${k}" style="background:${color}"><div class="cover">${cover(k)}</div><strong>${t(label)}</strong><small>${t(sub)}</small></a>`).join('')}</div>`,true)
+ <div class="grid">${Object.entries(games).filter(([k])=>k!=='winter').map(([k,[emoji,label,sub,color]])=>`<a href="#new/${k}" style="background:${color}"><div class="cover">${cover(k)}</div><strong>${t(label)}</strong><small>${t(sub)}</small></a>`).join('')}</div>`,true)
 }
 const count=()=>field('Ronde|Round|الجولة',`<select id="size"><option value="5">${t('5 vragen · snel|5 questions · quick|٥ أسئلة سريعة')}</option><option value="10">${t('10 vragen|10 questions|١٠ أسئلة')}</option><option value="20">${t('20 vragen|20 questions|٢٠ سؤال')}</option></select>`)
 
@@ -169,14 +175,14 @@ const track=id=>id?`<a class="record" href="https://www.youtube.com/watch?v=${es
 function create(kind){
  const timed=['birthday','letter','stars'].includes(kind)
  musicKind=kind
- screen(intro(kind)+form(person()+(sets[kind]?count():'')+
+ screen(intro(kind)+form(person()+(kind==='winter'?small('5 foto’s · Kies je favorieten|5 photos · Pick your favourites|٥ صور · اختار المفضل عندك'):sets[kind]?count():'')+
  (timed?field('Openen op|Unlock on|موعد الفتح',`<input id="unlock" type="datetime-local" ${kind==='stars'?'':'required'}>`)+small((kind==='stars'?t('Leeg = direct. |Blank = now. |فارغ = فوراً '):'')+Intl.DateTimeFormat().resolvedOptions().timeZone):'')+
  (kind==='letter'?field('Extra zin (optioneel)|Optional extra line|جملة إضافية اختيارية','<textarea id="letter" maxlength="800"></textarea>')+small('Iedereen met de speellink kan straks de brief lezen.|Anyone with the play link can read it after unlocking.|كل مين معه الرابط بيقدر يقرأها بعد الفتح'):'')+
  (kind==='vote'?field('2–10 namen, één per regel|2–10 names, one per line|٢–١٠ أسماء، كل اسم بسطر','<textarea required id="names" maxlength="250"></textarea>'):'')+
  songField(true)+small('Bewaar straks je privélink voor je resultaten.|Keep your private link for results.|احتفظ برابط النتائج الخاص فيك'),
  'Kies je antwoorden|Pick your answers|اختار إجاباتك'))
  submit(()=>{
- const b={action:'create',youtube:val('youtube'),kind,name:val('name'),size:sets[kind]?+val('size'):0,answers:[]}
+ const b={action:'create',youtube:val('youtube'),kind,name:val('name'),size:kind==='winter'?5:sets[kind]?+val('size'):0,answers:[]}
  if(b.youtube){
    let u
    try{u=new URL(b.youtube)}catch{return warn('youtube')}
@@ -305,11 +311,11 @@ function result(g,r,b){
  const scored=r.score!==undefined,n=r.score/g.size
  const clip=!scored?g.kind==='birthday'?'cake':'dance':n===1?'hug':n<.6?'rain':'dance'
  const msg=!scored?g.locked?'Veilig ingepakt! 🤫|Sealed up! 🤫|خبّيناها منيح 🤫':'Verstuurd! 💌|Sent! 💌|وصلت 💌':n===1?'Twee beren, één brein!|Two bears, one brain!|دبّين وعقل واحد!':n<.6?g.kind==='quiz'?'Ik pak mijn koffers… 🥲|I’m packing my bags… 🥲|خلص عم لمّ غراضي 🥲':'Tegenpolen!|Opposites!|عكس بعض!':'Jij mag blijven! 🫶|You can stay! 🫶|خلص بتضل معنا 🫶'
- const label=scored?(g.kind==='quiz'?r.score+'/'+g.size:Math.round(n*100)+'%'):''
+ const label=scored?(['quiz','winter'].includes(g.kind)?r.score+'/'+g.size:Math.round(n*100)+'%'):''
  const shared=r.same>=0&&g.kind==='match'?question(g,r.same):null
  const pair=shared?`<div class="together">${t('Allebei gekozen|You both picked|اتنينكن اخترتوا')}<strong>${esc(shared[b.answers[r.same]+1])}</strong></div>`:''
  const surprise=r.treat?`<details class="reveal"><summary>${t('Open je verrassing van|Open a surprise from|افتح مفاجأة من')} ${esc(g.name)}</summary>${track(r.treat)}</details>`:''
- const next={quiz:'match',birthday:'stars',stars:'letter',letter:'birthday',vote:'quiz',pet:'stars',match:'flags',flags:'vote'}[g.kind]
+ const next={winter:'stars',quiz:'match',birthday:'stars',stars:'letter',letter:'birthday',vote:'quiz',pet:'stars',match:'flags',flags:'vote'}[g.kind]
  screen(video(clip)+`<h1>${label} ${t(msg)}</h1>`+pair+surprise+(window.speechSynthesis?button('say','🔊 Laat Bruno praten|🔊 Hear Bruno|🔊 اسمع برونو','soft'):'')+(scored?button('share','Deel score|Share score|شارك النتيجة'):'')+`<a href="#new/${g.kind}" class="primary">${t('Maak je eigen spel|Make your own|اعمل لعبتك')}</a><a class="gameLink soft" href="#new/${next}">${cover(next)}${t('Speel ook|Try next|جرّب كمان')} · ${title(next)} ↗</a>`)
  if($('#say'))click('#say',()=>{if(mute())$('#sound').click();speak(msg)})
  if(clip!=='rain')celebrate()
@@ -409,6 +415,7 @@ function route(){
 window.addEventListener('hashchange',route)
 
 const photoMap={
+ winter:[128,132,136,140,[7,9,10,11]],
  quiz:[0,4,8,12,16,20,24,64,28,32,36,40,44,68,72,76,80,84,88,92],
  match:[96,98,100,102,104,106,108,110,120,[91,17],[0,1],[8,9],[20,21],[36,38],[40,41],[12,14],[33,10],[44,28],[16,42],[11,34]],
  birthday:[36,[16,17,18,8],[61,63,62]],
@@ -480,7 +487,7 @@ function syncMusic(){
    soundtrack?.pause()
    return
  }
- const index=mixChoice()?mixChoice()-1:({birthday:2,pet:2,vote:2,stars:1,letter:1,rain:1}[musicKind]??0)
+ const index=mixChoice()?mixChoice()-1:({winter:2,birthday:2,pet:2,vote:2,stars:1,letter:1,rain:1}[musicKind]??0)
  if(index!==playingIndex){
    soundtrack?.pause()
    soundtrack=new Audio('/bear/theme'+index+'.mp3')
@@ -499,4 +506,5 @@ document.addEventListener('click',e=>{
  syncMusic()
 })
 document.addEventListener('visibilitychange',syncMusic)
+const winter=winterScene({t,notes,tile,celebrate})
 route()

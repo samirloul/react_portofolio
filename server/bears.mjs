@@ -10,11 +10,11 @@ const str=(v,n,required=false)=>{
   check(typeof v==='string' && v.length<=n && (!required||v.trim()))
   return v.trim()
 }
-const kinds=['quiz','match','flags','birthday','stars','letter','vote','pet']
+const kinds=['quiz','winter','match','flags','birthday','stars','letter','vote','pet']
 const day=86400000
 function answers(g,a){
   check(Array.isArray(a)&&a.length===g.size)
-  const max={quiz:4,match:2,flags:3,vote:g.names.length}[g.kind]
+  const max={quiz:4,winter:4,match:2,flags:3,vote:g.names.length}[g.kind]
   check(a.every(v=>Number.isInteger(v)&&v>=0&&v<max))
   return a
 }
@@ -41,8 +41,9 @@ function media(v){
 function build(b,now){
   const kind=b.kind
   check(kinds.includes(kind))
-  const size=['quiz','match','flags','vote'].includes(kind)?b.size:0
-  check(size===0?!['quiz','match','flags','vote'].includes(kind):[5,10,20].includes(size))
+  const size=['quiz','winter','match','flags','vote'].includes(kind)?b.size:0
+  check(size===0?!['quiz','winter','match','flags','vote'].includes(kind):[5,10,20].includes(size))
+  if(kind==='winter')check(size===5)
   const unlock=['birthday','stars','letter'].includes(kind)?b.unlock||0:0
   if(unlock||kind==='birthday'||kind==='letter')check(Number.isSafeInteger(unlock)&&unlock>now&&unlock<=now+day*731,'time')
   const names=kind==='vote'&&Array.isArray(b.names)?b.names.map(n=>str(n,24,true)):[]
@@ -52,7 +53,7 @@ function build(b,now){
   if(size){
     if(b.order!==undefined){
       check(Array.isArray(b.order)&&b.order.length===size&&new Set(b.order).size===size)
-      check(b.order.every(i=>Number.isInteger(i)&&i>=0&&i<20))
+      check(b.order.every(i=>Number.isInteger(i)&&i>=0&&i<(kind==='winter'?5:20)))
       g.order=b.order
     }
     if(kind==='vote'){
