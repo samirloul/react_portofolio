@@ -38,7 +38,7 @@ Vóór een brede publieke lancering zijn een bewaarbeleid, misbruikmeldingen, up
 
 ## Wintereditie
 
-Het winterthema staat standaard aan. Met de sneeuwvlok in de kop zet je het aan of uit. De sneeuwlaag groeit ongeveer een minuut. Vier cadeaus landen verspreid over de eerste 24 seconden. Tik op een pakje voor een deelbare opdracht. De geopende pakjes worden per dag en per browser bijgehouden. De winterquiz blijft bereikbaar via /games#new/winter, ook wanneer het thema uit staat. Met minder beweging in je systeeminstellingen staan de vier cadeaus meteen klaar.
+Het winterthema staat standaard aan. Met de sneeuwvlok in de kop zet je het aan of uit. Bij een nieuwe paginalaad begint de grond leeg. Vlokken blijven op de grond en op de deksels van gelande cadeaus liggen. De sneeuw blijft bij het wisselen van vraag of spel. Vier grote cadeaus landen in ongeveer 26 seconden. Kleinere pakjes zijn decoratie. De twee stille winterfilms duren negen seconden en hebben een stilstaand alternatief bij minder beweging. Tik op een pakje voor een deelbare opdracht. De geopende pakjes worden per dag en per browser bijgehouden. De winterquiz blijft bereikbaar via /games#new/winter, ook wanneer het thema uit staat. Met minder beweging in je systeeminstellingen staan de vier cadeaus meteen klaar.
 
 ## Fotoduel en Onze dag
 
@@ -48,4 +48,4 @@ Bij /games#new/day kiest ieder vijf activiteiten. Bij verschillen komt eerst de 
 
 De quiz, winterquiz, match en vlaggen hebben een terugwedstrijd met dezelfde vragen. Alleen de naam van de speler en de vraagvolgorde gaan mee. Antwoorden en bijlagen blijven bij de oorspronkelijke reactie.
 
-Test alle regels met node --test src/duel.test.mjs server/bears.test.mjs.
+Test alle regels met node --test src/snow.test.mjs src/duel.test.mjs server/bears.test.mjs.

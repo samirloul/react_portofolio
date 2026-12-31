@@ -168,22 +168,19 @@ body.dark.winter{--ink:#fff8e9;--paper:#102938;--line:#345260;--card:#163543;--f
 .seasonal small{display:block;color:var(--faint);font-weight:550}
 .seasonal strong{margin-inline-start:auto;font-size:26px}
 .seasonal:hover{transform:translateY(-3px)}
-#winter-scene canvas,.bank,.parcels{position:fixed;inset:0;pointer-events:none;z-index:6}
-#winter-scene canvas{width:100%;height:100%}
-.bank{top:auto;height:calc(14px + var(--drift) + env(safe-area-inset-bottom));background:linear-gradient(#fff,#e3f2fd);box-shadow:0 -4px 22px #ffffff90}
-.bank:before,.bank:after{content:'';position:absolute;inset:-15px 0 0;background:radial-gradient(ellipse 120px 24px at 50% 27px,white 98%,transparent 100%) 0 0/220px 32px repeat-x}
-.bank:after{inset:-11px 0 0;background-position:95px 0}
-.parcels{top:auto;height:calc(54px + var(--drift) + env(safe-area-inset-bottom))}
-.parcel{--wrap:#bf2544;--shade:#8f1335;--ribbon:#ffda8b;position:absolute;bottom:calc(10px + var(--drift) + env(safe-area-inset-bottom));width:54px;height:46px;padding:0;border:0;border-radius:5px;background:linear-gradient(90deg,transparent 39%,var(--ribbon) 39% 60%,transparent 60%),linear-gradient(104deg,var(--wrap) 55%,var(--shade));box-shadow:0 5px 8px #2c536236,inset 0 -3px 4px #0001;pointer-events:auto}
+#winter-scene canvas,.parcels{position:fixed;inset:0;pointer-events:none;z-index:6}
+#winter-scene canvas{width:100%;height:100%;z-index:7}
+.parcels{top:auto;height:0}
+.parcel{--wrap:#bf2544;--shade:#8f1335;--ribbon:#ffda8b;position:absolute;bottom:0;left:0;transition:none;width:54px;height:46px;padding:0;border:0;border-radius:5px;background:linear-gradient(90deg,transparent 39%,var(--ribbon) 39% 60%,transparent 60%),linear-gradient(104deg,var(--wrap) 55%,var(--shade));box-shadow:0 5px 8px #2c536236,inset 0 -3px 4px #0001;pointer-events:auto}
 .parcel:disabled{pointer-events:none}
 .lid{position:absolute;inset:-4px -3px auto;height:14px;border-radius:4px;background:linear-gradient(90deg,var(--wrap) 40%,var(--ribbon) 40% 60%,var(--wrap) 60%);box-shadow:0 3px 4px #49111644;transition:transform .24s}
 .bow:before,.bow:after{content:'';position:absolute;width:15px;height:8px;top:-18px;border:4px solid var(--ribbon);border-radius:80% 75% 15% 75%;right:48%;transform:rotate(15deg)}
 .bow:after{right:auto;left:48%;transform:scaleX(-1) rotate(15deg)}
-.p0{left:5%}.p1{right:5%;--wrap:#17705a;--shade:#0d473a;--ribbon:#ffedc8}
-.p2{left:calc(5% + 77px);--wrap:#487db8;--shade:#29528b;--ribbon:#e5f4ff}
-.p3{right:calc(5% + 77px);--wrap:#f4ae38;--shade:#bc7125;--ribbon:#b92544}
+.p1{--wrap:#17705a;--shade:#0d473a;--ribbon:#ffedc8}
+.p2{--wrap:#487db8;--shade:#29528b;--ribbon:#e5f4ff}
+.p3{--wrap:#f4ae38;--shade:#bc7125;--ribbon:#b92544}
 .parcel:hover .lid,.parcel:focus-visible .lid{transform:translateY(-5px) rotate(5deg)}
-.parcel.unwrapped .lid{transform:translateY(-5px) rotate(-8deg)}
+.parcel.unwrapped .lid{filter:brightness(1.2)}
 .parcel.unwrapped:after{content:'✓';position:absolute;top:15px;left:calc(50% - 11px);background:white;color:#1c594e;width:22px;border-radius:50%;font:800 15px/22px system-ui}
 .winter-card{border:0;width:min(90vw,390px);border-radius:30px;text-align:center;padding:35px 24px 18px;background:var(--card);color:var(--ink);box-shadow:0 20px 80px #0113214d}
 .winter-card::backdrop{background:#02152499;backdrop-filter:blur(4px)}
@@ -191,9 +188,7 @@ body.dark.winter{--ink:#fff8e9;--paper:#102938;--line:#345260;--card:#163543;--f
 .winter-card .dismiss{position:absolute;top:9px;inset-inline-end:9px;font-size:20px;padding:3px 12px}
 .winter-card h2{line-height:1.28}
 @media(prefers-reduced-motion:no-preference){
- .parcel.fall{animation:landGift 3s cubic-bezier(.36,0,.7,1) both}
  .winter-card[open]{animation:unfold .42s ease-out}
- @keyframes landGift{0%{transform:translateY(-105vh) rotate(-19deg)}35%{transform:translate(12px,-59vh) rotate(12deg)}78%{transform:translateY(0) scaleY(.88)}88%{transform:translateY(-16px) rotate(-6deg)}100%{transform:none}}
 }
 @media(max-width:600px){
  .winter .hero img,[dir=rtl] .winter .hero img{mask-image:linear-gradient(#000 73%,transparent);height:54vw}
@@ -202,15 +197,13 @@ body.dark.winter{--ink:#fff8e9;--paper:#102938;--line:#345260;--card:#163543;--f
  .seasonal b{font-size:17px}
  .seasonal small{font-size:12px}
  .parcel{width:44px;height:40px}
- .p2{left:24%}.p3{right:24%}
  header{gap:4px}
  header button{width:31px;flex:none}
  .brand{font-size:15px;gap:5px;line-height:1}
  .brand .tile{width:26px}
 }
 @media(max-width:365px){.brand .tile{display:none}.brand{font-size:14px}}
-@media(max-height:490px){.parcels,.bank{display:none}}
-body:has(input:focus,textarea:focus) .parcels{visibility:hidden}
+body:has(input:focus,textarea:focus) #winter-scene{visibility:hidden}
 /* Reserve the bottom ledge so the presents can never cover an answer. */
 @media(min-height:491px){
  .winter #root{width:100%;padding-inline:max(4%,calc((100% - 1056px)/2));height:calc(100vh - 106px - env(safe-area-inset-bottom));height:calc(100dvh - 106px - env(safe-area-inset-bottom));overflow-y:auto;overflow-x:hidden;padding-bottom:24px;overscroll-behavior:contain}
@@ -218,8 +211,7 @@ body:has(input:focus,textarea:focus) .parcels{visibility:hidden}
  .winter:has(input:focus,textarea:focus) #root{height:calc(100dvh - 56px)}
 }
 @media(max-height:490px){
- .winter .parcels{display:block;position:relative;height:90px}
- .parcel{bottom:20px}
+ .winter #root{padding-bottom:105px}
 }
 
 /* Picture duel and shared itinerary */
@@ -249,3 +241,31 @@ body:has(input:focus,textarea:focus) .parcels{visibility:hidden}
 .recap{margin-block:18px;padding:18px;border-radius:20px;background:var(--paper);border:1px solid var(--line)}
 .recap strong{font-size:24px}
 .recap p{margin:8px 0 0;font-size:14px}
+
+/* Quiet, silent film strips. Keep gameplay controls out of the picture. */
+.landscape{display:block;width:100%;aspect-ratio:3/1;object-fit:cover;pointer-events:none;border-radius:17px}
+.seasonal{position:relative;isolation:isolate;overflow:hidden;padding:0 24px;min-height:clamp(124px,15vw,172px);color:#fffaf0;background:#19294b;border:0}
+.seasonal .landscape{position:absolute;inset-block:0;inset-inline-end:0;width:68%;height:100%;z-index:-2;border-radius:0}
+.seasonal:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#172746 24%,#172746ed 33%,#17274600 70%)}
+[dir=rtl] .seasonal:before{transform:scaleX(-1)}
+.seasonal small{color:#e6eeff}
+.seasonal b{font-size:clamp(22px,3vw,34px);letter-spacing:-.03em}
+.seasonal strong{align-self:flex-start;margin-top:16px;border-radius:50%;background:#10233fa6;width:36px;font-size:21px;line-height:36px;text-align:center}
+.winter-card .landscape{margin:-35px -24px 18px;width:calc(100% + 48px);border-radius:0}
+.winter-card .dismiss{border:none;background:#142848ba;color:white}
+.winter-card .tile{max-width:110px}
+.panel>.landscape{margin:18px auto 12px}
+.winter .fairy{display:block;position:relative;margin:0 0 15px;width:136px;height:7px;background:radial-gradient(circle,#fffbd7 0 2px,#ffbb50 2.5px,transparent 3.5px) 0 center/17px 7px;filter:drop-shadow(0 1px 5px #ffae49)}
+.winter .fairy:after{content:'';position:absolute;inset:0;background:inherit;background-size:34px 7px;background-position:8.5px center}
+@media(prefers-reduced-motion:no-preference){
+ .winter .fairy:after{animation:lightstring 2.8s ease-in-out infinite alternate}
+ @keyframes lightstring{from{filter:brightness(.7)}to{filter:brightness(1.4) drop-shadow(0 0 6px #ffdd77)}}
+}
+@media(max-width:600px){
+ .seasonal{padding:0 15px;min-height:118px}
+ .seasonal div{max-width:48%}
+ .seasonal strong{margin-top:10px;font-size:17px;width:26px;line-height:26px}
+ .seasonal .landscape{width:91%}
+ .seasonal:before{background:linear-gradient(90deg,#172746 8%,#172746da 35%,transparent 80%)}
+ .winter .fairy{margin:0 auto 9px}
+}

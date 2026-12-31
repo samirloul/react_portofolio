@@ -1,6 +1,6 @@
 import './bear.css'
 import {startDuel} from './duel.mjs'
-import {winterScene} from './winter.mjs'
+import {winterScene,landscape} from './winter.mjs'
 import {sets,cards} from './questions.mjs'
 
 const $=s=>document.querySelector(s)
@@ -164,11 +164,11 @@ document.body.classList.toggle('dark',localStorage.bearTheme==='dark')
 document.addEventListener('click',e=>{if(e.target.closest('button,a')&&!e.target.closest('.pick'))notes([625])})
 function home(){
  musicKind='quiz'
- screen(`<section class="hero"><div><b>BRUNO & LUNA</b><h1>${t('Jij, ik & een spelletje?|You, me & a game?|أنا وإنت ولعبة؟')}</h1>
+ screen(`<section class="hero"><div><span class="fairy" aria-hidden="true"></span><b>BRUNO & LUNA</b><h1>${t('Jij, ik & een spelletje?|You, me & a game?|أنا وإنت ولعبة؟')}</h1>
  ${small('Kies een spel en stuur je link. Geen account nodig.|Pick a game. Send the link. No signup.|اختار لعبة وابعت الرابط بلا تسجيل.')}
  <a class="primary" href="#new/quiz">${t('Start een quiz|Start a quiz|ابدأ تحدّي')} ↗</a></div>
  <img src="${winter.cover()}" alt="Bruno & Luna"></section>
- <a class="seasonal" href="#new/winter">${tile(135)}<div><b>${t('Winterquiz|Winter quiz|تحدي الشتا')}</b><small>${t('5 fotovragen · Daag je vrienden uit|5 photos · Challenge your friends|٥ أسئلة بالصور · تحدّى رفقاتك')}</small></div><strong>↗</strong></a>
+ <a class="seasonal" href="#new/winter">${landscape("train")}<div><b>${t('Winterquiz|Winter quiz|تحدي الشتا')}</b><small>${t('5 fotovragen · Daag je vrienden uit|5 photos · Challenge your friends|٥ أسئلة بالصور · تحدّى رفقاتك')}</small></div><strong>↗</strong></a>
  <div class="row"><h2>${t('Kies je spel|Pick a game|اختار لعبتك')}</h2><a href="#mine">${t('Mijn games|My games|ألعابي')} ↗</a></div>
  <div class="grid">${Object.entries(games).filter(([k])=>k!=='winter').sort(([a],[b])=>Number(['day','duel'].includes(b))-Number(['day','duel'].includes(a))).map(([k,[emoji,label,sub,color]])=>`<a href="#new/${k}" style="background:${color}"><div class="cover">${cover(k)}</div><strong>${t(label)}</strong><small>${t(sub)}</small></a>`).join('')}</div>`,true)
 }
@@ -250,7 +250,7 @@ function countdown(g,refresh){
  }
  timer=setInterval(tick,1000);tick()
 }
-const locked=g=>`<p>${date(g.unlock)}</p><strong dir="ltr" id="clock"></strong>${small('dagen · uren · minuten · seconden|days · hours · minutes · seconds|أيام · ساعات · دقائق · ثواني')}`
+const locked=g=>`${landscape("lake")}<p>${date(g.unlock)}</p><strong dir="ltr" id="clock"></strong>${small('dagen · uren · minuten · seconden|days · hours · minutes · seconds|أيام · ساعات · دقائق · ثواني')}`
 function play(g){
  musicKind=g.kind
  let head=intro(g.kind)+decorations(g)+`<h2 dir="auto">${esc(g.name)}</h2>`
