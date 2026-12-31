@@ -17,7 +17,7 @@ const treats=[
  ['Wie maakte je aan het lachen toen je het nodig had? Bedank diegene.|Thank someone who made you laugh on a tough day.|اشكر حدا ضحكك بيوم صعب.',50],
  ['Bedenk samen één avontuur voor het nieuwe jaar.|Dream up one adventure together for the new year.|خططوا لمغامرة سوا بالسنة الجديدة.',125]
 ]
-export function winterScene({t,notes,tile,celebrate}){
+export function winterScene({t,notes,tile,celebrate,initial,onToggle}){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  const scene=document.createElement('div')
  scene.id='winter-scene'
@@ -27,7 +27,7 @@ export function winterScene({t,notes,tile,celebrate}){
  const dialog=scene.querySelector('dialog'),tray=scene.querySelector('.parcels')
  const now=new Date(),day=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000)
  const key='bearWinterDay'
- let enabled=localStorage.bearWinter!=='off'
+ let enabled=initial
  let opened=localStorage.getItem(key)===String(day)?Number(localStorage.bearOpened)&15:0
  let frame=0,last=0
  const gifts=[]
@@ -112,7 +112,7 @@ export function winterScene({t,notes,tile,celebrate}){
    button.setAttribute('aria-pressed',String(enabled))
    button.onclick=()=>{
      enabled=!enabled
-     localStorage.bearWinter=enabled?'on':'off'
+     onToggle(enabled)
      refresh();bind(button)
      for(const img of document.querySelectorAll('.hero img'))img.src=cover()
    }
@@ -124,5 +124,5 @@ export function winterScene({t,notes,tile,celebrate}){
  document.addEventListener('visibilitychange',refresh)
  reduced.addEventListener?.('change',refresh)
  refresh()
- return {bind,cover}
+ return {bind,cover,set(value){if(value!==enabled){enabled=value;refresh()}}}
 }

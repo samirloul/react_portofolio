@@ -38,7 +38,7 @@ Vóór een brede publieke lancering zijn een bewaarbeleid, misbruikmeldingen, up
 
 ## Wintereditie
 
-Het winterthema staat standaard aan. Met de sneeuwvlok in de kop zet je het aan of uit. Bij een nieuwe paginalaad begint de grond leeg. Vlokken blijven op de grond en op de deksels van gelande cadeaus liggen. De sneeuw blijft bij het wisselen van vraag of spel. Vier grote cadeaus landen in ongeveer 26 seconden. Kleinere pakjes zijn decoratie. De twee stille winterfilms duren negen seconden en hebben een stilstaand alternatief bij minder beweging. Tik op een pakje voor een deelbare opdracht. De geopende pakjes worden per dag en per browser bijgehouden. De winterquiz blijft bereikbaar via /games#new/winter, ook wanneer het thema uit staat. Met minder beweging in je systeeminstellingen staan de vier cadeaus meteen klaar.
+Het winterthema volgt standaard de automatische kalender. Met de sneeuwvlok in de kop zet je het aan of uit. Bij een nieuwe paginalaad begint de grond leeg. Vlokken blijven op de grond en op de deksels van gelande cadeaus liggen. De sneeuw blijft bij het wisselen van vraag of spel. Vier grote cadeaus landen in ongeveer 26 seconden. Kleinere pakjes zijn decoratie. De twee stille winterfilms duren negen seconden en hebben een stilstaand alternatief bij minder beweging. Tik op een pakje voor een deelbare opdracht. De geopende pakjes worden per dag en per browser bijgehouden. De winterquiz blijft bereikbaar via /games#new/winter, ook wanneer het thema uit staat. Met minder beweging in je systeeminstellingen staan de vier cadeaus meteen klaar.
 
 ## Fotoduel en Onze dag
 
@@ -49,3 +49,13 @@ Bij /games#new/day kiest ieder vijf activiteiten. Bij verschillen komt eerst de 
 De quiz, winterquiz, match en vlaggen hebben een terugwedstrijd met dezelfde vragen. Alleen de naam van de speler en de vraagvolgorde gaan mee. Antwoorden en bijlagen blijven bij de oorspronkelijke reactie.
 
 Test alle regels met node --test src/snow.test.mjs src/duel.test.mjs server/bears.test.mjs.
+
+## Welkom, knuffels en deelkaarten
+
+De startpagina gebruikt de lokale tijd bij het openen. Het automatische thema volgt de seizoenen op het noordelijk halfrond met voorrang voor Ramadan en beide Eid-feesten waar de browser de Umm al-Qura-kalender ondersteunt. De lokale datum kan verschillen. Kies via Sfeer zelf een thema. De browser onthoudt die keuze. Muziek en omgevingsgeluid starten na interactie.
+
+Open /games#new/hug en vul afzender, ontvanger en bericht in. Iedereen met de gedeelde link kan het bericht zien en reageren. Alleen de beheerlink geeft toegang tot reacties. Onder Mijn links kun je antwoorden bekijken, de knuffellink uitschakelen of het bericht wissen. Bewaar de beheerlink apart.
+
+Deelkaarten gebruiken GET /api/bears/card/{taal}/{id} op de API. Zet APP_BASE_URL op de publieke frontend-origin en VITE_API_BASE_URL op de publieke API-origin. Publiceer de frontend inclusief /bear/letter.jpg en de API samen. De kaart toont de afzender, zonder de ontvanger of berichttekst. De gedeelde URL met id is zichtbaar voor de dienst die de kaart opvraagt. Kaarten kunnen na uitschakeling nog in de cache van een chatdienst staan. De bestaande #play-links blijven bruikbaar.
+
+Tests uitvoeren met node --test src/*.test.mjs server/*.test.mjs

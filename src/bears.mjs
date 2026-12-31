@@ -1,3 +1,4 @@
+import {themes,season,period,welcome,arrival,ambience} from './moments.mjs'
 import './bear.css'
 import {cinema,bindCinema} from './cinema.mjs'
 import {startDuel} from './duel.mjs'
@@ -110,12 +111,14 @@ const click=(s,f)=>{$(s).onclick=f}
 const submit=f=>{$('form').onsubmit=e=>{e.preventDefault();if(!busy)f()}}
 const val=id=>$('#'+id).value.trim()
 const go=h=>{if(location.hash==='#'+h)route();else location.hash=h}
-const title=k=>t(games[k][1])
-const cover=k=>k==='day'?tile(144):k==='duel'?tile(145):k==='winter'?tile(140):tile(48+Object.keys(games).indexOf(k))
+const hugTitle='Stuur een knuffel|Send a Hug|ابعت حضن'
+const title=k=>t(k==='hug'?hugTitle:games[k][1])
+const cover=k=>k==='hug'?'<img class="hugpic" src="/bear/letter.jpg" alt="">':k==='day'?tile(144):k==='duel'?tile(145):k==='winter'?tile(140):tile(48+Object.keys(games).indexOf(k))
 const intro=k=>`<div class="art">${cover(k)}</div><h1>${title(k)}</h1>`
 const video=k=>`<video muted playsinline loop ${matchMedia('(prefers-reduced-motion: reduce)').matches?'controls':'autoplay'} poster="/bear/${['surprise','together','champions','goodbye'].includes(k)?k:'friends'}.webp" src="/bear/${k}.mp4"></video>`
 const date=n=>new Date(n).toLocaleString(lang,{dateStyle:'medium',timeStyle:'short'})
 const inviteCopy={
+ hug:'Ik stuur je een knuffel!|I sent you a hug!|بعتلك حضن!',
  day:'Jij kiest, ik kies. Wat wordt ons dagje uit?|Let’s pick our perfect day together!|خلينا نختار يومنا سوا!',
  winter:'Welke vijf winterfavorieten kies ik? Raad ze allemaal!|Can you guess all five of my winter favourites?|بتعرف شو أكتر خمس شغلات بحبها بالشتا؟',
  quiz:'Hoe goed ken je me? Klop mijn vrienden!|How well do you know me? Beat my friends!|قديش بتعرفني؟ تحدّى رفقاتي!',
@@ -127,7 +130,7 @@ const inviteCopy={
  vote:'Wie van ons? Tijd om te stemmen!|Which of us? Time to vote!|مين فينا؟ يلا نصوّت!',
  flags:'Waar ligt jouw grens? Vergelijk met mij.|Where do you draw the line? Compare with me.|وين حدودك؟ قارن معي.'
 }
-const invitation=id=>base+'#play/'+id
+const invitation=id=>new URL(api+'/card/'+lang+'/'+id,location.origin).href
 let releaseCinema
 function screen(body,wide=false){
  releaseCinema?.()
@@ -146,7 +149,7 @@ function screen(body,wide=false){
  <button id="sound" aria-label="${t('Geluid|Sound|الصوت')}">${mute()?'×':'◖))'}</button>
  <select aria-label="Language" id="lang">${langs.map(l=>`<option value="${l}" ${l===lang?'selected':''}>${l.toUpperCase()}</option>`).join('')}</select></header>
  <main class="${wide?'wide':'panel'}">${body}<div role="status" id="alert"></div></main>
- <footer><a href="#home">⌂ ${t('Spelen|Play|العب')}</a><a href="#mine">${t('Mijn games|My games|ألعابي')}</a></footer>`
+ <footer><a href="#home">⌂ ${t('Spelen|Play|العب')}</a><a href="#mine">${t('Mijn links|My links|روابطي')}</a></footer>`
  winter.bind($('#snow'))
  $('#lang').onchange=e=>{localStorage.bearLang=lang=e.target.value;route()}
  click('#music',()=>{
@@ -169,14 +172,13 @@ document.addEventListener('click',e=>{if(e.target.closest('button,a')&&!e.target
 function home(){
  const {feature,strip}=cinema(t)
  musicKind='quiz'
- screen(`<section class="hero"><div><span class="fairy" aria-hidden="true"></span><b>BRUNO & LUCIA</b><h1>${t('Jij, ik & een spelletje?|You, me & a game?|أنا وإنت ولعبة؟')}</h1>
- ${small('Kies een spel en stuur je link. Geen account nodig.|Pick a game. Send the link. No signup.|اختار لعبة وابعت الرابط بلا تسجيل.')}
- <a class="primary" href="#new/quiz">${t('Start een quiz|Start a quiz|ابدأ تحدّي')} ↗</a></div>
- ${feature}</section>
+ screen(`${welcome(t,mood)}
+ ${feature}
  ${strip}
- <a class="seasonal" href="#new/winter">${landscape("train")}<div><b>${t('Winterquiz|Winter quiz|تحدي الشتا')}</b><small>${t('5 fotovragen · Daag je vrienden uit|5 photos · Challenge your friends|٥ أسئلة بالصور · تحدّى رفقاتك')}</small></div><strong>↗</strong></a>
- <div class="row"><h2>${t('Kies je spel|Pick a game|اختار لعبتك')}</h2><a href="#mine">${t('Mijn games|My games|ألعابي')} ↗</a></div>
+ ${activeMood()==='winter'?`<a class="seasonal" href="#new/winter">${landscape("train")}<div><b>${t('Winterquiz|Winter quiz|تحدي الشتا')}</b><small>${t('5 fotovragen|5 photos|٥ أسئلة بالصور')}</small></div><strong>↗</strong></a>`:`<a class="quiet" href="#new/winter">${t('Winterquiz|Winter quiz|تحدي الشتا')} ↗</a>`}
+ <div class="row"><h2>${t('Kies je spel|Pick a game|اختار لعبتك')}</h2><a href="#mine">${t('Mijn links|My links|روابطي')} ↗</a></div>
  <div class="grid">${Object.entries(games).filter(([k])=>k!=='winter').sort(([a],[b])=>Number(['day','duel'].includes(b))-Number(['day','duel'].includes(a))).map(([k,[emoji,label,sub,color]])=>`<a href="#new/${k}" style="background:${color}"><div class="cover">${cover(k)}</div><strong>${t(label)}</strong><small>${t(sub)}</small></a>`).join('')}</div>`,true)
+ $('#season').onchange=e=>{selectMood(e.target.value);home()}
  releaseCinema=bindCinema({$,t,mute,syncMusic})
 }
 const count=()=>field('Ronde|Round|الجولة',`<select id="size"><option value="5">${t('5 vragen · snel|5 questions · quick|٥ أسئلة سريعة')}</option><option value="10">${t('10 vragen|10 questions|١٠ أسئلة')}</option><option value="20">${t('20 vragen|20 questions|٢٠ سؤال')}</option></select>`)
@@ -184,6 +186,54 @@ const count=()=>field('Ronde|Round|الجولة',`<select id="size"><option valu
 const songField=own=>field(own?'Verrassing na het spelen · YouTube (optioneel)|After-game surprise · YouTube (optional)|مفاجأة بعد اللعب · يوتيوب اختياري':'Een liedje voor de maker · YouTube (optioneel)|A song for the host · YouTube (optional)|أغنية لصاحب اللعبة · يوتيوب اختياري','<input type="url" id="youtube" dir="ltr" maxlength="600" placeholder="https://youtu.be/…" autocomplete="off">')
 const track=id=>id?`<a class="record" href="https://www.youtube.com/watch?v=${esc(id)}" target="_blank" rel="noopener noreferrer">${tile(59)}<strong>${t('Open op YouTube|Open on YouTube|افتح على يوتيوب')} ↗</strong></a>`:''
 const dayIntro='Kies vijf favorieten. Je vriend kiest ook. Bij verschillende keuzes komen jullie om de beurt aan bod.|Pick five favourites each. When you disagree, you take turns choosing.|كل واحد يختار خمس شغلات. لما تختلفوا مناخد اختياراتكن بالتناوب.'
+function makeHug(){
+ musicKind='hug'
+ screen(cover('hug')+'<h1>'+title('hug')+'</h1>'+form(person()+
+ field('Voor wie?|Who’s it for?|لمِين؟',input('to'))+
+ field('Jouw bericht|Your message|رسالتك','<textarea required maxlength="600" dir="auto" id="letter"></textarea>')+
+ small('Je naam staat in het linkvoorbeeld. Iedereen met de link kan je bericht lezen.|Your name appears in the preview. Anyone with the link can read your note.|اسمك بيظهر بالمعاينة. أي حدا معه الرابط بيقدر يقرأ رسالتك.'),
+ 'Maak mijn link|Create my link|أنشئ الرابط'))
+ submit(()=>{if(!val('letter'))return warn('invalid')
+ publish({kind:'hug',action:'create',name:val('name'),to:val('to'),letter:val('letter')})})
+}
+function openMail(g){
+ screen(arrival(t,esc(g.name))+`<article hidden id="cardBody" tabindex="-1">
+ ${cover('hug')}<h2 dir="auto">${esc(g.to||g.name)}</h2>
+ <blockquote dir="auto">${esc(g.letter)}</blockquote>
+ <p>${t('Van|From|من')} <bdi>${esc(g.name)}</bdi></p>
+ ${button('answer','Schrijf terug|Write back|ردّ برسالة')}
+ <a class="soft gameLink" href="#new/hug">${t(hugTitle)}</a></article>`)
+ click('#unseal',()=>{
+   const card=$('#cardBody')
+   $('#unseal').disabled=true
+   $('#unseal').classList.add('opening')
+   notes([523,659,784,1047])
+   const show=()=>{
+     if(!card.isConnected)return
+     $('.arrival').hidden=true
+     card.hidden=false
+     card.focus()
+     if(!matchMedia('(prefers-reduced-motion: reduce)').matches)celebrate()
+   }
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches)show()
+   else setTimeout(show,680)
+ })
+ click('#answer',()=>{
+   if(g.kind==='letter'){
+     screen(cover('hug')+form(person(),'Verder|Next|كمّل'))
+     submit(()=>finish(g,{id:g.id,name:val('name'),action:'send',answers:[]}))
+     return
+   }
+   screen(cover('hug')+form(person()+field('Jouw antwoord|Your reply|ردّك','<textarea required id="msg" maxlength="600" dir="auto"></textarea>'),'Verstuur|Send|إرسال'))
+   submit(()=>{
+     if(!val('msg'))return warn('invalid')
+     request({action:'send',id:g.id,name:val('name'),message:val('msg'),answers:[]},()=>{
+       screen(cover('hug')+small('Je antwoord is verstuurd!|Your reply was sent!|وصل ردّك!')+`<a class="primary" href="#new/hug">${t(hugTitle)}</a>`)
+       notes([523,784,1047])
+     })
+   })
+ })
+}
 function create(kind){
  const timed=['birthday','letter','stars'].includes(kind)
  musicKind=kind
@@ -263,11 +313,9 @@ function play(g){
  let head=intro(g.kind)+decorations(g)+`<h2 dir="auto">${esc(g.name)}</h2>`
  if(g.kind==='day')head+=small(dayIntro)
  if(g.closed)return screen(head+small(errors.closed))
+ if(!g.locked&&['hug','letter'].includes(g.kind))return openMail(g)
  if(g.locked)head+=locked(g)
- if(g.kind==='letter'){
- if(g.locked){screen(head);countdown(g,route);return}
- head+=`<blockquote dir="auto">${esc(g.letter)}</blockquote>`
- }
+ if(g.kind==='letter'){screen(head);countdown(g,route);return}
  if(g.kind==='pet')head+=video('dance')+`<b>Lv. ${1+Math.floor(g.days/3)} · × ${g.food}</b>`
  screen(head+form(person(),g.size?'Spelen|Play|العب':'Verder|Next|كمّل'))
  if(g.locked)countdown(g,route)
@@ -364,7 +412,7 @@ async function share(url,text){
  }catch(e){if(e.name!=='AbortError')prompt(t('Kopieer|Copy|انسخ'),text+' '+url)}
 }
 function dashboard(){
- screen(`<h1>${t('Mijn games|My games|ألعابي')}</h1>`+small('Op dit apparaat|On this device|على هالجهاز')+Object.entries(mine()).reverse().map(([id,m])=>`<a class="soft gameLink" href="#manage/${id}">${cover(m.kind)} ${title(m.kind)} · ${esc(m.name)}</a>`).join('')+`<a class="primary" href="#home">+ ${t('Nieuw spel|New game|لعبة جديدة')}</a>`)
+ screen(`<h1>${t('Mijn links|My links|روابطي')}</h1>`+small('Op dit apparaat|On this device|على هالجهاز')+Object.entries(mine()).reverse().map(([id,m])=>`<a class="soft gameLink" href="#manage/${id}">${cover(m.kind)} ${title(m.kind)} · ${esc(m.name)}</a>`).join('')+`<a class="primary" href="#home">+ ${t('Nieuw spel|New game|لعبة جديدة')}</a>`)
 }
 function detail(g,r,i){
  const answers=r.answers.map((v,j)=>{
@@ -417,17 +465,23 @@ function manage(g){
  return `<p>${esc(question(g,i)[0])}<br>${votes.filter(v=>v[1]===votes[0][1]).map(v=>esc(v[0])).join(' & ')} · ${votes[0][1]}/${g.count}</p>`
  }).join('')
  content+=highlights(g)
+ const last=localStorage['bearSeen:'+id]
+ const newest=g.rows.findLast(r=>r.message)
+ if(newest&&last!==newest.id){
+   content+=`<div role="status" class="freshMail"><b>${t('Nieuwe post van|New mail from|رسالة جديدة من')} <bdi>${esc(newest.name)}</bdi></b></div>`
+   localStorage['bearSeen:'+id]=newest.id
+ }
  if(g.key)g.rows.sort((a,b)=>b.score-a.score)
  content+=g.rows.map((r,i)=>detail(g,r,i)).join('')
  }
- screen(intro(g.kind)+decorations(g)+`<h2>${esc(g.name)}</h2>`+
- (g.closed?small(errors.closed):button('share','Stuur naar vrienden|Invite friends|ابعت لرفقاتك')+`<input aria-label="URL" dir="ltr" readonly value="${url}">`)+
+ screen((g.kind==='hug'?cover('hug')+'<h1>'+t('Knuffel voor|Hug for|حضن لـ')+' <bdi>'+esc(g.to)+'</bdi></h1>':intro(g.kind))+decorations(g)+`<h2>${esc(g.name)}</h2>`+
+ (g.closed?small(errors.closed):button('share',g.kind==='hug'?'Deel je knuffel|Share your hug|شارك الحضن':'Stuur naar vrienden|Invite friends|ابعت لرفقاتك')+`<input aria-label="URL" dir="ltr" readonly value="${url}">`)+
  button('backup','🔑 Bewaar privélink|🔑 Save private link|🔑 احفظ الرابط الخاص','soft')+
  small('Met de privélink kun je alles beheren. Houd hem geheim.|Private link gives full control. Keep it secret.|الرابط الخاص بيعطي تحكم كامل، لا تشاركه')+
  `<h2>${g.count} ${t('reacties|replies|ردود')}</h2>${content}`+
  button('refresh','↻ Vernieuwen|↻ Refresh|↻ تحديث','soft')+
- button('close',g.closed?'Heropen|Reopen|إعادة الفتح':'Stop reacties|Pause replies|وقف الردود','quiet')+
- button('delete','Spel wissen|Delete game|حذف اللعبة','quiet'))
+ button('close',g.kind==='hug'&&!g.closed?'Link uitzetten|Disable link|إيقاف الرابط':g.closed?'Heropen|Reopen|إعادة الفتح':'Stop reacties|Pause replies|وقف الردود','quiet')+
+ button('delete',g.kind==='hug'?'Knuffel wissen|Delete hug|حذف الحضن':'Spel wissen|Delete game|حذف اللعبة','quiet'))
  if($('#album'))click('#album',()=>album(g,0))
  if($('#party'))click('#party',()=>{celebrate();notes([392,523,659,784,880,784,659,523,587,659,784,1047])})
  if($('.sky'))g.rows.forEach((r,i)=>click('#star'+i,()=>{
@@ -449,6 +503,7 @@ function route(){
    musicKind='duel'
    return startDuel({screen,t,button,click,notes,tile,video,celebrate,share,base},key)
  }
+ if(page==='new'&&id==='hug')return makeHug()
  if(page==='mine')return dashboard()
  if(page==='new'&&Object.hasOwn(games,id))return create(id)
  if(!['play','manage','restore'].includes(page))return home()
@@ -531,15 +586,18 @@ let soundtrack,started=false,playingIndex=-1
 function mixChoice(){
  return Number(localStorage.mixChoice??(localStorage.bearMusic==='off'?4:0))
 }
+let stopAir
 function syncMusic(){
  const enabled=mixChoice()!==4&&!mute()
  const btn=$('#music')
  if(btn)btn.textContent=enabled?'♫':'♩'
+ if(stopAir&&(!$('#season')||!enabled||document.hidden||$('#theatre')?.open||mixChoice())){stopAir();stopAir=null}
  if(!enabled||document.hidden||!started||$('#theatre')?.open){
    soundtrack?.pause()
    return
  }
- const index=mixChoice()?mixChoice()-1:({day:2,duel:0,winter:2,birthday:2,pet:2,vote:2,stars:1,letter:1,rain:1}[musicKind]??0)
+ if($('#season')&&!mixChoice()&&!stopAir&&audio)stopAir=ambience(audio,period())
+ const index=mixChoice()?mixChoice()-1:$('#season')?[0,2,0,1][period()]:musicKind==='hug'?1:({day:2,duel:0,winter:2,birthday:2,pet:2,vote:2,stars:1,letter:1,rain:1}[musicKind]??0)
  if(index!==playingIndex){
    soundtrack?.pause()
    soundtrack=new Audio('/bear/theme'+index+'.mp3')
@@ -558,5 +616,16 @@ document.addEventListener('click',e=>{
  syncMusic()
 })
 document.addEventListener('visibilitychange',syncMusic)
-const winter=winterScene({t,notes,tile,celebrate})
+let mood=Object.hasOwn(themes,localStorage.bearMood)?localStorage.bearMood:localStorage.bearWinter==='off'?'plain':'auto'
+const activeMood=()=>mood==='auto'?season():mood
+function selectMood(value){
+ mood=localStorage.bearMood=value
+ document.body.setAttribute('data-mood',activeMood())
+ winter.set(activeMood()==='winter')
+}
+const winter=winterScene({t,notes,tile,celebrate,initial:activeMood()==='winter',onToggle:on=>{
+ selectMood(on?'winter':'plain')
+ if($('#season'))home()
+}})
+selectMood(mood)
 route()

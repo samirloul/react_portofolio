@@ -301,3 +301,75 @@ body:has(input:focus,textarea:focus) #winter-scene{visibility:hidden}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
  .reels button:hover img,#premiere:hover span{transform:scale(1.07)}
 }
+
+/* The greeting and the illustrated letter */
+.moodbar,.moodbar label{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0}
+.moodbar{justify-content:space-between;font-size:14px;margin:0 2px 12px}
+.moodbar span{font-weight:900}
+.moodbar select{width:auto;margin:0;padding:7px 10px;border-radius:20px;font-size:14px}
+.hero.hello{grid-template-columns:1fr 1fr}
+.hello div{padding:clamp(18px,3vw,40px)}
+.hello h1{font-size:clamp(25px,4vw,48px)}
+.hello figure{margin:0;align-self:stretch;width:100%;aspect-ratio:1.5;position:relative;overflow:hidden}
+.hello figure:before{content:"";position:absolute;inset:0;background:url('/bear/daylight.webp') var(--pos) / 200% 200% no-repeat}
+.scene0{--pos:0 0}.scene1{--pos:100% 0}.scene2{--pos:0 100%}.scene3{--pos:100% 100%}
+.browse{display:inline-block;margin:12px 10px;text-decoration:underline;text-underline-offset:4px;font-size:14px}
+#premiere{width:100%;border-radius:24px;margin-top:18px;min-height:0;aspect-ratio:4.3;background-position:50% 45%;place-items:end start}
+#premiere span{margin:16px}
+body[data-mood=spring]{--wash:#ffe0e8;--tone:#ffd0dd;--float:#f495b2;--shape:90% 15%}
+body[data-mood=summer]{--wash:#b6ecfa;--tone:#ffdf83;--float:#ffd14c;--shape:50%}
+body[data-mood=autumn]{--wash:#ffd0a3;--tone:#ffbc83;--float:#c85620;--shape:5% 90%}
+body[data-mood=ramadan]{--wash:#ada6ea;--tone:#28214d;--float:#f2bd50}
+body[data-mood=eid]{--wash:#9de8d2;--tone:#054842;--float:#c88924}
+body:is([data-mood=spring],[data-mood=summer],[data-mood=autumn],[data-mood=ramadan],[data-mood=eid]){
+ background:radial-gradient(ellipse at 10% 5%,color-mix(in srgb,var(--wash) 55%,transparent),transparent 68%),var(--paper);background-attachment:fixed}
+body.dark[data-mood]:not(.winter){--wash:#433058}
+body[data-mood]:not(.winter) .hello{background:var(--tone,#ffd4ca)}
+body:is([data-mood=ramadan],[data-mood=eid]) .hello,body:is([data-mood=ramadan],[data-mood=eid]) .hello p{color:#fff7d6}
+body:is([data-mood=ramadan],[data-mood=eid]) .hello .primary{color:#28214d;background:#ffe4a3}
+body:is([data-mood=ramadan],[data-mood=eid]) .moodbar span:before{content:"";display:inline-block;width:19px;height:19px;border-radius:50%;box-shadow:-6px 4px var(--float);margin-inline:8px 14px}
+body[data-mood=eid] .moodbar span:before{background:var(--float);box-shadow:none;clip-path:polygon(50% 0,64% 36%,100% 50%,64% 64%,50% 100%,36% 64%,0 50%,36% 36%)}
+body[data-mood]:not([data-mood=plain],.winter):before{
+ content:"";position:fixed;z-index:-1;pointer-events:none;top:-30px;left:2%;width:13px;height:13px;border-radius:var(--shape,0);background:var(--float);opacity:.62;transform:rotate(0);
+ box-shadow:8vw 21vh var(--float),25vw 5vh var(--float),47vw 29vh var(--float),81vw 16vh var(--float),94vw 38vh var(--float),3vw 63vh var(--float),72vw 55vh var(--float),92vw 79vh var(--float),15vw 90vh var(--float),40vw 80vh var(--float),97vw 6vh var(--float);animation:drift 9s ease-in-out infinite alternate}
+.hugpic{width:100%;border-radius:22px;display:block;margin-bottom:16px}
+.gameLink .hugpic,.memory .hugpic{width:72px;margin:0}
+#unseal{background:transparent;border:0;color:var(--ink);width:100%;font-size:18px;perspective:700px}
+.mail{display:block;width:min(240px,95%);aspect-ratio:1.55;background:#be5065;margin:52px auto 30px;border-radius:12px;position:relative;box-shadow:0 17px 30px #74203332;animation:arrive .7s both}
+.mail i{position:absolute;inset:8%;background:#fffaed;border:6px double #f0c388;border-radius:10px}
+.mail:before,.mail:after{position:absolute;content:"";inset:0;background:#ff9d9f;clip-path:polygon(0 0,50% 56%,100% 0,100% 100%,0 100%);border-radius:10px;z-index:1}
+.mail:after{background:#ffcbba;clip-path:polygon(0 0,100% 0,50% 63%);transform-origin:top;z-index:2}
+.mail b{position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);z-index:3;color:#ffebd4;background:#b82248;width:52px;line-height:52px;font-size:28px;border-radius:50%;box-shadow:0 4px 0 #852238;animation:seal 2s infinite}
+.opening .mail:after{animation:unfold .38s forwards}
+.opening .mail b{opacity:0}
+.opening .mail i{animation:emerge .4s .25s forwards}
+#cardBody,.freshMail{animation:arrive .65s both}
+#cardBody:focus{outline:none}
+@keyframes arrive{from{transform:translateY(38px) rotate(-5deg);opacity:0}70%{transform:translateY(-5px) rotate(1deg)}}
+@keyframes unfold{to{transform:rotateX(175deg)}}
+@keyframes emerge{to{transform:translateY(-46%)}}
+@keyframes seal{50%{scale:1.08}}
+@keyframes drift{to{translate:-1.6vw 10vh}}
+@media(max-width:600px){
+ .hello figure{aspect-ratio:1.5}
+ .hello div{padding:4px 14px 14px}
+ .hello .primary{margin:0 auto}
+ .moodbar{font-size:12px}
+ .moodbar select{font-size:12px;padding:7px}
+ #premiere{aspect-ratio:2.25}
+ #premiere span{margin:8px;font-size:12px;padding:7px 12px}
+}
+.freshMail{background:#ffdfd6;color:#712438;padding:14px;border-radius:20px;margin-block:16px}
+body:is([data-mood=ramadan],[data-mood=eid]) .hello figure:after{
+ content:"";position:absolute;inset:0 6% auto auto;width:32px;height:93px;transform-origin:top;
+ background:linear-gradient(90deg,transparent 46%,#ffda83 46% 54%,transparent 54%) top/100% 32% no-repeat,
+ radial-gradient(ellipse at 50% 62%,#fffacf 3%,#ffd760 18%,#cb7624 34%,#ffde82 35%) bottom/100% 68% no-repeat;
+ clip-path:polygon(47% 0,53% 0,53% 28%,95% 43%,84% 47%,92% 78%,100% 81%,55% 90%,50% 100%,45% 90%,0 81%,8% 78%,16% 47%,5% 43%,47% 28%);
+ animation:sway 4s ease-in-out infinite alternate}
+body[data-mood=eid] .hello figure:after{width:100%;height:34px;right:0;clip-path:none;background:conic-gradient(from 330deg at 50% 100%,#ffcc6d 60deg,transparent 0) 0 0/40px 30px repeat-x,conic-gradient(from 330deg at 50% 100%,#ef889a 60deg,transparent 0) 20px 0/40px 22px repeat-x;animation:none}
+body[data-mood=summer] .hello figure:after{content:"";position:absolute;top:7%;right:6%;width:11%;aspect-ratio:1;border-radius:50%;background:#fffad2;box-shadow:0 0 32px 12px #ffd867b0}
+body[data-mood=autumn] .hello figure:after,body[data-mood=spring] .hello figure:after{
+ content:"";position:absolute;top:7%;left:10%;width:5%;aspect-ratio:1.55;border-radius:var(--shape);background:var(--float);box-shadow:28px 11px #ffd28b,-18px 34px var(--float),12px 58px var(--float);animation:petals 6s ease-in-out infinite}
+@keyframes petals{0%{translate:0 -60px;opacity:0}30%,65%{opacity:1}100%{translate:35px 140px;rotate:110deg;opacity:0}}
+@keyframes sway{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+@media(min-width:601px) and (max-width:880px){.hero.hello{grid-template-columns:46% 54%}.hello figure{height:100%;aspect-ratio:auto}.hello div{padding:18px}.hello .primary{padding:10px 16px}.hello p{margin:8px 0}.hello .browse{margin-block:4px}}

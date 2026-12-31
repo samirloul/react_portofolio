@@ -1,3 +1,4 @@
+import { card } from "./card.mjs";
 import { service as bearService } from "./bears.mjs";
 import express from "express";
 import cors from "cors";
@@ -2102,6 +2103,13 @@ async function startServer() {
     const bears = bearService({
       db,
       dir: process.env.BEAR_DATA_DIR || (process.env.RENDER || isProduction ? null : path.join(DATA_DIR, "bears")),
+    });
+    app.get("/api/bears/card/:lang/:id", async (req, res) => {
+      try {
+        res.set("Cache-Control", "no-store").type("html").send(await card(bears, APP_BASE_URL, req.params.lang, req.params.id));
+      } catch {
+        res.sendStatus(404);
+      }
     });
     app.post("/api/bears", async (req, res) => {
       if (!req.is("application/json")) return res.sendStatus(415);

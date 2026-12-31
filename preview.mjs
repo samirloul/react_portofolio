@@ -1,3 +1,4 @@
+import {card} from './server/card.mjs'
 // Local demo, no npm dependencies. Bind only to loopback.
 import {createServer} from 'node:http'
 import {createReadStream} from 'node:fs'
@@ -7,6 +8,9 @@ import os from 'node:os'
 import path from 'node:path'
 const run=service({dir:path.join(os.homedir(),'.bearly-local')})
 const files={
+ '/moments.mjs':'src/moments.mjs',
+ '/bear/daylight.webp':'public/bear/daylight.webp',
+ '/bear/letter.jpg':'public/bear/letter.jpg',
  '/cinema.mjs':'src/cinema.mjs',
  ...Object.fromEntries(['cover.webp',...Array.from({length:7},(_,i)=>['film'+i+'.mp4','film'+i+'.webp']).flat()].map(n=>['/cinema/'+n,'public/cinema/'+n])),
  '/snow.mjs':'src/snow.mjs','/duel.mjs':'src/duel.mjs','/winter.mjs':'src/winter.mjs','/bear.css':'src/bear.css','/bears.mjs':'src/bears.mjs','/questions.mjs':'src/questions.mjs',
@@ -19,6 +23,11 @@ createServer(async(req,res)=>{
  }
  try{
  if(req.headers.host!=='127.0.0.1:4173')return send('text/plain','Forbidden',403)
+ if(req.url.startsWith('/api/bears/card/')){
+   const [lang,id]=req.url.slice(16).split('/')
+   try{return send('text/html',await card(run,'http://127.0.0.1:4173',lang,id))}
+   catch{return send('text/plain','Missing',404)}
+ }
  if(req.url==='/games'||req.url==='/')return send('text/html','<!doctype html><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/bear.css"><div id="root"></div><script type="module" src="/bears.mjs"></script>')
  if(req.url==='/api/bears'&&req.method==='POST'&&req.headers['content-type']==='application/json'){
  let bytes=0,body=[]
@@ -46,6 +55,6 @@ createServer(async(req,res)=>{
  }
  let data=await readFile(url)
  if(file==='src/bears.mjs')data=data.toString().replace("import './bear.css'",'').replace('import.meta.env.VITE_API_BASE_URL',"''")
- send({mjs:'text/javascript',css:'text/css',mp3:'audio/mpeg',mp4:'video/mp4',webp:'image/webp'}[ext],data)
+ send({jpg:'image/jpeg',mjs:'text/javascript',css:'text/css',mp3:'audio/mpeg',mp4:'video/mp4',webp:'image/webp'}[ext],data)
  }catch(e){send('application/json',JSON.stringify({error:e.publicCode||'invalid'}),400)}
 }).listen(4173,'127.0.0.1',()=>console.log('http://127.0.0.1:4173/games'))

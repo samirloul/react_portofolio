@@ -10,7 +10,7 @@ const str=(v,n,required=false)=>{
   check(typeof v==='string' && v.length<=n && (!required||v.trim()))
   return v.trim()
 }
-const kinds=['quiz','day','winter','match','flags','birthday','stars','letter','vote','pet']
+const kinds=['hug','quiz','day','winter','match','flags','birthday','stars','letter','vote','pet']
 const day=86400000
 function answers(g,a){
   check(Array.isArray(a)&&a.length===g.size)
@@ -50,6 +50,11 @@ function build(b,now){
   const names=kind==='vote'&&Array.isArray(b.names)?b.names.map(n=>str(n,24,true)):[]
   if(kind==='vote')check(names.length>=2&&names.length<=10&&new Set(names).size===names.length)
   const g={id:token(),treat:youtube(b.youtube),kind,size,unlock,names,name:str(b.name,30,true),rows:[],closed:false,created:now}
+  if(kind==='hug'){
+    check(!b.picks)
+    g.to=str(b.to,30,true)
+    g.letter=str(b.letter,600,true)
+  }
   if(kind==='letter')g.letter=str(b.letter,800,true)
   if(size){
     if(b.order!==undefined){
@@ -72,6 +77,7 @@ function view(g,owner,now){
   const {id,kind,size,unlock,names,name,closed,custom,options}=g
   const locked=unlock>now
   const data={id,kind,size,unlock,names,name,closed,custom,options,order:g.order,picks:g.picks,locked,count:g.rows.length,now}
+  if(kind==='hug'&&(owner||!closed))Object.assign(data,{to:g.to,letter:g.letter})
   if(kind==='letter'&&!locked)data.letter=g.letter
   if(kind==='pet'){
     data.days=new Set(g.rows.map(r=>Math.floor(r.at/day))).size
