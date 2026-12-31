@@ -1,4 +1,5 @@
 import './bear.css'
+import {cinema,bindCinema} from './cinema.mjs'
 import {startDuel} from './duel.mjs'
 import {winterScene,landscape} from './winter.mjs'
 import {sets,cards} from './questions.mjs'
@@ -127,7 +128,10 @@ const inviteCopy={
  flags:'Waar ligt jouw grens? Vergelijk met mij.|Where do you draw the line? Compare with me.|وين حدودك؟ قارن معي.'
 }
 const invitation=id=>base+'#play/'+id
+let releaseCinema
 function screen(body,wide=false){
+ releaseCinema?.()
+ releaseCinema=null
  if($("#preview")?.src)URL.revokeObjectURL($("#preview").src)
  clearInterval(timer)
  window.speechSynthesis?.cancel()
@@ -161,16 +165,19 @@ function screen(body,wide=false){
  root.scrollTop=0;scrollTo(0,0)
 }
 document.body.classList.toggle('dark',localStorage.bearTheme==='dark')
-document.addEventListener('click',e=>{if(e.target.closest('button,a')&&!e.target.closest('.pick'))notes([625])})
+document.addEventListener('click',e=>{if(e.target.closest('button,a')&&!e.target.closest('.pick,.cinema,#premiere'))notes([625])})
 function home(){
+ const {feature,strip}=cinema(t)
  musicKind='quiz'
- screen(`<section class="hero"><div><span class="fairy" aria-hidden="true"></span><b>BRUNO & LUNA</b><h1>${t('Jij, ik & een spelletje?|You, me & a game?|أنا وإنت ولعبة؟')}</h1>
+ screen(`<section class="hero"><div><span class="fairy" aria-hidden="true"></span><b>BRUNO & LUCIA</b><h1>${t('Jij, ik & een spelletje?|You, me & a game?|أنا وإنت ولعبة؟')}</h1>
  ${small('Kies een spel en stuur je link. Geen account nodig.|Pick a game. Send the link. No signup.|اختار لعبة وابعت الرابط بلا تسجيل.')}
  <a class="primary" href="#new/quiz">${t('Start een quiz|Start a quiz|ابدأ تحدّي')} ↗</a></div>
- <img src="${winter.cover()}" alt="Bruno & Luna"></section>
+ ${feature}</section>
+ ${strip}
  <a class="seasonal" href="#new/winter">${landscape("train")}<div><b>${t('Winterquiz|Winter quiz|تحدي الشتا')}</b><small>${t('5 fotovragen · Daag je vrienden uit|5 photos · Challenge your friends|٥ أسئلة بالصور · تحدّى رفقاتك')}</small></div><strong>↗</strong></a>
  <div class="row"><h2>${t('Kies je spel|Pick a game|اختار لعبتك')}</h2><a href="#mine">${t('Mijn games|My games|ألعابي')} ↗</a></div>
  <div class="grid">${Object.entries(games).filter(([k])=>k!=='winter').sort(([a],[b])=>Number(['day','duel'].includes(b))-Number(['day','duel'].includes(a))).map(([k,[emoji,label,sub,color]])=>`<a href="#new/${k}" style="background:${color}"><div class="cover">${cover(k)}</div><strong>${t(label)}</strong><small>${t(sub)}</small></a>`).join('')}</div>`,true)
+ releaseCinema=bindCinema({$,t,mute,syncMusic})
 }
 const count=()=>field('Ronde|Round|الجولة',`<select id="size"><option value="5">${t('5 vragen · snel|5 questions · quick|٥ أسئلة سريعة')}</option><option value="10">${t('10 vragen|10 questions|١٠ أسئلة')}</option><option value="20">${t('20 vragen|20 questions|٢٠ سؤال')}</option></select>`)
 
@@ -528,7 +535,7 @@ function syncMusic(){
  const enabled=mixChoice()!==4&&!mute()
  const btn=$('#music')
  if(btn)btn.textContent=enabled?'♫':'♩'
- if(!enabled||document.hidden||!started){
+ if(!enabled||document.hidden||!started||$('#theatre')?.open){
    soundtrack?.pause()
    return
  }
@@ -543,7 +550,7 @@ function syncMusic(){
  if(soundtrack.paused)soundtrack.play().catch(()=>{})
 }
 document.addEventListener('click',e=>{
- if(e.target.closest('button,a'))started=true
+ if(e.target.closest('button,a')&&!e.target.closest('.cinema,#premiere'))started=true
  if(!e.target.closest('#music,#mix')&&$('#mix')){
    $('#mix').hidden=true
    $('#music').setAttribute('aria-expanded','false')

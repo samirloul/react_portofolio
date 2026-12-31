@@ -1,11 +1,14 @@
 // Local demo, no npm dependencies. Bind only to loopback.
 import {createServer} from 'node:http'
-import {readFile} from 'node:fs/promises'
+import {createReadStream} from 'node:fs'
+import {readFile,stat} from 'node:fs/promises'
 import {service} from './server/bears.mjs'
 import os from 'node:os'
 import path from 'node:path'
 const run=service({dir:path.join(os.homedir(),'.bearly-local')})
 const files={
+ '/cinema.mjs':'src/cinema.mjs',
+ ...Object.fromEntries(['cover.webp',...Array.from({length:7},(_,i)=>['film'+i+'.mp4','film'+i+'.webp']).flat()].map(n=>['/cinema/'+n,'public/cinema/'+n])),
  '/snow.mjs':'src/snow.mjs','/duel.mjs':'src/duel.mjs','/winter.mjs':'src/winter.mjs','/bear.css':'src/bear.css','/bears.mjs':'src/bears.mjs','/questions.mjs':'src/questions.mjs',
  ...Object.fromEntries([...['together','surprise','champions','goodbye'].flatMap(k=>[k+'.mp4',k+'.webp']),'train.mp4','train.webp','lake.mp4','lake.webp','set9.webp','winter.webp','set8.webp','set3.webp','set4.webp','set5.webp','set6.webp','set7.webp','theme0.mp3','theme1.mp3','theme2.mp3','set0.webp','set1.webp','set2.webp','friends.webp','hug.mp4','dance.mp4','rain.mp4','cake.mp4'].map(n=>['/bear/'+n,'public/bear/'+n]))
 }
@@ -24,7 +27,24 @@ createServer(async(req,res)=>{
  }
  if(!Object.hasOwn(files,req.url))return send('text/plain','Missing',404)
  const file=files[req.url],ext=file.split('.').pop()
- let data=await readFile(new URL(file,import.meta.url))
+ const url=new URL(file,import.meta.url)
+ if(ext==='mp4'){
+   const {size}=await stat(url)
+   const range=req.headers.range?.match(/^bytes=(\d*)-(\d*)$/)
+   const start=range?(range[1]?Number(range[1]):Math.max(0,size-Number(range[2]))):0
+   const end=range?.[1]&&range[2]?Math.min(size-1,Number(range[2])):size-1
+   if(start>end){
+     res.writeHead(416,{'Content-Range':'bytes */'+size})
+     return res.end()
+   }
+   if(range)res.setHeader('Content-Range','bytes '+start+'-'+end+'/'+size)
+   res.writeHead(range?206:200,{'Content-Type':'video/mp4','Accept-Ranges':'bytes','Content-Length':end-start+1})
+   if(req.method==='HEAD')return res.end()
+   const stream=createReadStream(url,{start,end})
+   res.on('close',()=>stream.destroy())
+   return stream.on('error',()=>res.destroy()).pipe(res)
+ }
+ let data=await readFile(url)
  if(file==='src/bears.mjs')data=data.toString().replace("import './bear.css'",'').replace('import.meta.env.VITE_API_BASE_URL',"''")
  send({mjs:'text/javascript',css:'text/css',mp3:'audio/mpeg',mp4:'video/mp4',webp:'image/webp'}[ext],data)
  }catch(e){send('application/json',JSON.stringify({error:e.publicCode||'invalid'}),400)}
