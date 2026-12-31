@@ -1,3 +1,4 @@
+import { service as bearService } from "./bears.mjs";
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
@@ -227,6 +228,7 @@ app.use(
 );
 app.options("*", cors());
 
+app.use("/api/bears", rateLimit({ windowMs: 60000, max: 45 }), express.json({ limit: "150kb" }));
 app.use(express.json({ limit: "100kb" }));
 app.use(express.urlencoded({ extended: false, limit: "100kb" }));
 app.use((req, res, next) => {
@@ -2097,6 +2099,18 @@ async function startServer() {
       console.log("Database mode: JSON file fallback");
     }
 
+    const bears = bearService({
+      db,
+      dir: process.env.BEAR_DATA_DIR || (process.env.RENDER || isProduction ? null : path.join(DATA_DIR, "bears")),
+    });
+    app.post("/api/bears", async (req, res) => {
+      if (!req.is("application/json")) return res.sendStatus(415);
+      try {
+        res.json(await bears(req.body));
+      } catch (e) {
+        res.status(e.publicCode ? 400 : 500).json({ error: e.publicCode || "server" });
+      }
+    });
     app.listen(PORT, "0.0.0.0", () => {
       console.log("API running on", PORT);
     });
