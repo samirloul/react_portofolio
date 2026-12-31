@@ -10,11 +10,11 @@ const str=(v,n,required=false)=>{
   check(typeof v==='string' && v.length<=n && (!required||v.trim()))
   return v.trim()
 }
-const kinds=['quiz','winter','match','flags','birthday','stars','letter','vote','pet']
+const kinds=['quiz','day','winter','match','flags','birthday','stars','letter','vote','pet']
 const day=86400000
 function answers(g,a){
   check(Array.isArray(a)&&a.length===g.size)
-  const max={quiz:4,winter:4,match:2,flags:3,vote:g.names.length}[g.kind]
+  const max={quiz:4,day:4,winter:4,match:2,flags:3,vote:g.names.length}[g.kind]
   check(a.every(v=>Number.isInteger(v)&&v>=0&&v<max))
   return a
 }
@@ -41,9 +41,10 @@ function media(v){
 function build(b,now){
   const kind=b.kind
   check(kinds.includes(kind))
-  const size=['quiz','winter','match','flags','vote'].includes(kind)?b.size:0
-  check(size===0?!['quiz','winter','match','flags','vote'].includes(kind):[5,10,20].includes(size))
-  if(kind==='winter')check(size===5)
+  const size=['quiz','day','winter','match','flags','vote'].includes(kind)?b.size:0
+  check(size===0?!['quiz','day','winter','match','flags','vote'].includes(kind):[5,10,20].includes(size))
+  if(kind==='winter'||kind==='day')check(size===5)
+  if(kind==='day')check(b.order===undefined||Array.isArray(b.order)&&b.order.every((v,i)=>v===i))
   const unlock=['birthday','stars','letter'].includes(kind)?b.unlock||0:0
   if(unlock||kind==='birthday'||kind==='letter')check(Number.isSafeInteger(unlock)&&unlock>now&&unlock<=now+day*731,'time')
   const names=kind==='vote'&&Array.isArray(b.names)?b.names.map(n=>str(n,24,true)):[]
@@ -93,8 +94,12 @@ function update(g,b,now){
       r.player=player
     }
     if(g.key)r.score=r.answers.filter((v,i)=>v===g.key[i]).length
+    if(g.kind==='day'){
+      let turn=0
+      r.plan=r.answers.map((v,i)=>v===g.key[i]||turn++%2===0?v:g.key[i])
+    }
     g.rows.push(r)
-    return {score:r.score,count:g.rows.length,treat:g.treat||'',same:g.kind==='match'?g.key.findIndex((v,i)=>v===r.answers[i]):undefined}
+    return {plan:r.plan,score:r.score,count:g.rows.length,treat:g.treat||'',same:g.kind==='match'?g.key.findIndex((v,i)=>v===r.answers[i]):undefined}
   }
   check(owner,'denied')
   if(b.action==='delete')return null

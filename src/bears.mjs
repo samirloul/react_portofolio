@@ -1,4 +1,5 @@
 import './bear.css'
+import {startDuel} from './duel.mjs'
 import {winterScene} from './winter.mjs'
 import {sets,cards} from './questions.mjs'
 
@@ -19,6 +20,8 @@ const games={
  flags:['🚩','Red flag?','Vergelijk je grenzen|Compare your takes|قارنوا آراءكن','#ccecd6'],
  letter:['💌','Open op…|Open on…|افتح بتاريخ…','Een brief voor later|A letter for later|رسالة لبعدين','#ffced2'],
  pet:['🧸','Onze beer|Our bear|دبدوبنا','Voer Bruno elke dag|Feed Bruno daily|طعمي برونو كل يوم','#f4e3ba'],
+ day:['','Onze dag|Our day|يومنا سوا','Maak een dagplan voor twee|Plan a day for two|خططوا ليوم سوا','#ffdac2'],
+ duel:['','Fotoduel|Photo duel|تحدي الصور','Vind de paren · solo of samen|Match pairs · solo or together|طابق الصور لحالك أو سوا','#d6cbff'],
  winter:['','Winterquiz|Winter quiz|تحدي الشتا','5 winterfavorieten|5 winter favourites|٥ اختيارات شتوية','#c9ece5']
 }
 const api=(import.meta.env.VITE_API_BASE_URL||'').trim().replace(/\/+$/,'').replace(/\/api$/,'')+'/api/bears'
@@ -107,11 +110,12 @@ const submit=f=>{$('form').onsubmit=e=>{e.preventDefault();if(!busy)f()}}
 const val=id=>$('#'+id).value.trim()
 const go=h=>{if(location.hash==='#'+h)route();else location.hash=h}
 const title=k=>t(games[k][1])
-const cover=k=>k==='winter'?tile(140):tile(48+Object.keys(games).indexOf(k))
+const cover=k=>k==='day'?tile(144):k==='duel'?tile(145):k==='winter'?tile(140):tile(48+Object.keys(games).indexOf(k))
 const intro=k=>`<div class="art">${cover(k)}</div><h1>${title(k)}</h1>`
 const video=k=>`<video muted playsinline loop ${matchMedia('(prefers-reduced-motion: reduce)').matches?'controls':'autoplay'} poster="/bear/friends.webp" src="/bear/${k}.mp4"></video>`
 const date=n=>new Date(n).toLocaleString(lang,{dateStyle:'medium',timeStyle:'short'})
 const inviteCopy={
+ day:'Jij kiest, ik kies. Wat wordt ons dagje uit?|Let’s pick our perfect day together!|خلينا نختار يومنا سوا!',
  winter:'Welke vijf winterfavorieten kies ik? Raad ze allemaal!|Can you guess all five of my winter favourites?|بتعرف شو أكتر خمس شغلات بحبها بالشتا؟',
  quiz:'Hoe goed ken je me? Klop mijn vrienden!|How well do you know me? Beat my friends!|قديش بتعرفني؟ تحدّى رفقاتي!',
  birthday:'Laat een wens achter. Ik mag pas op mijn verjaardag kijken!|Leave me a wish. I can only open it on my birthday!|اتركلي أمنية بفتحها بعيد ميلادي!',
@@ -166,23 +170,24 @@ function home(){
  <img src="${winter.cover()}" alt="Bruno & Luna"></section>
  <a class="seasonal" href="#new/winter">${tile(135)}<div><b>${t('Winterquiz|Winter quiz|تحدي الشتا')}</b><small>${t('5 fotovragen · Daag je vrienden uit|5 photos · Challenge your friends|٥ أسئلة بالصور · تحدّى رفقاتك')}</small></div><strong>↗</strong></a>
  <div class="row"><h2>${t('Kies je spel|Pick a game|اختار لعبتك')}</h2><a href="#mine">${t('Mijn games|My games|ألعابي')} ↗</a></div>
- <div class="grid">${Object.entries(games).filter(([k])=>k!=='winter').map(([k,[emoji,label,sub,color]])=>`<a href="#new/${k}" style="background:${color}"><div class="cover">${cover(k)}</div><strong>${t(label)}</strong><small>${t(sub)}</small></a>`).join('')}</div>`,true)
+ <div class="grid">${Object.entries(games).filter(([k])=>k!=='winter').sort(([a],[b])=>Number(['day','duel'].includes(b))-Number(['day','duel'].includes(a))).map(([k,[emoji,label,sub,color]])=>`<a href="#new/${k}" style="background:${color}"><div class="cover">${cover(k)}</div><strong>${t(label)}</strong><small>${t(sub)}</small></a>`).join('')}</div>`,true)
 }
 const count=()=>field('Ronde|Round|الجولة',`<select id="size"><option value="5">${t('5 vragen · snel|5 questions · quick|٥ أسئلة سريعة')}</option><option value="10">${t('10 vragen|10 questions|١٠ أسئلة')}</option><option value="20">${t('20 vragen|20 questions|٢٠ سؤال')}</option></select>`)
 
 const songField=own=>field(own?'Verrassing na het spelen · YouTube (optioneel)|After-game surprise · YouTube (optional)|مفاجأة بعد اللعب · يوتيوب اختياري':'Een liedje voor de maker · YouTube (optioneel)|A song for the host · YouTube (optional)|أغنية لصاحب اللعبة · يوتيوب اختياري','<input type="url" id="youtube" dir="ltr" maxlength="600" placeholder="https://youtu.be/…" autocomplete="off">')
 const track=id=>id?`<a class="record" href="https://www.youtube.com/watch?v=${esc(id)}" target="_blank" rel="noopener noreferrer">${tile(59)}<strong>${t('Open op YouTube|Open on YouTube|افتح على يوتيوب')} ↗</strong></a>`:''
+const dayIntro='Kies vijf favorieten. Je vriend kiest ook. Bij verschillende keuzes komen jullie om de beurt aan bod.|Pick five favourites each. When you disagree, you take turns choosing.|كل واحد يختار خمس شغلات. لما تختلفوا مناخد اختياراتكن بالتناوب.'
 function create(kind){
  const timed=['birthday','letter','stars'].includes(kind)
  musicKind=kind
- screen(intro(kind)+form(person()+(kind==='winter'?small('5 foto’s · Kies je favorieten|5 photos · Pick your favourites|٥ صور · اختار المفضل عندك'):sets[kind]?count():'')+
+ screen(intro(kind)+form(person()+(kind==='day'?small(dayIntro):kind==='winter'?small('5 foto’s · Kies je favorieten|5 photos · Pick your favourites|٥ صور · اختار المفضل عندك'):sets[kind]?count():'')+
  (timed?field('Openen op|Unlock on|موعد الفتح',`<input id="unlock" type="datetime-local" ${kind==='stars'?'':'required'}>`)+small((kind==='stars'?t('Leeg = direct. |Blank = now. |فارغ = فوراً '):'')+Intl.DateTimeFormat().resolvedOptions().timeZone):'')+
  (kind==='letter'?field('Extra zin (optioneel)|Optional extra line|جملة إضافية اختيارية','<textarea id="letter" maxlength="800"></textarea>')+small('Iedereen met de speellink kan straks de brief lezen.|Anyone with the play link can read it after unlocking.|كل مين معه الرابط بيقدر يقرأها بعد الفتح'):'')+
  (kind==='vote'?field('2–10 namen, één per regel|2–10 names, one per line|٢–١٠ أسماء، كل اسم بسطر','<textarea required id="names" maxlength="250"></textarea>'):'')+
  songField(true)+small('Bewaar straks je privélink voor je resultaten.|Keep your private link for results.|احتفظ برابط النتائج الخاص فيك'),
  'Kies je antwoorden|Pick your answers|اختار إجاباتك'))
  submit(()=>{
- const b={action:'create',youtube:val('youtube'),kind,name:val('name'),size:kind==='winter'?5:sets[kind]?+val('size'):0,answers:[]}
+ const b={action:'create',youtube:val('youtube'),kind,name:val('name'),size:['winter','day'].includes(kind)?5:sets[kind]?+val('size'):0,answers:[]}
  if(b.youtube){
    let u
    try{u=new URL(b.youtube)}catch{return warn('youtube')}
@@ -196,7 +201,7 @@ function create(kind){
  if(b.size){
    if(kind==='vote'&&(b.names.length<2||b.names.length>10||new Set(b.names).size!==b.names.length||b.names.some(n=>!n||n.length>24)))return warn('invalid')
    const pool=sets[kind].map((_,i)=>i)
-   b.order=kind==='quiz'?[pool.shift()]:[]
+   b.order=kind==='day'?pool.slice():kind==='quiz'?[pool.shift()]:[]
    while(b.order.length<b.size)b.order.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0])
    round(b,b)
  }else{
@@ -249,6 +254,7 @@ const locked=g=>`<p>${date(g.unlock)}</p><strong dir="ltr" id="clock"></strong>$
 function play(g){
  musicKind=g.kind
  let head=intro(g.kind)+decorations(g)+`<h2 dir="auto">${esc(g.name)}</h2>`
+ if(g.kind==='day')head+=small(dayIntro)
  if(g.closed)return screen(head+small(errors.closed))
  if(g.locked)head+=locked(g)
  if(g.kind==='letter'){
@@ -306,6 +312,11 @@ function finish(g,b){
  request(b,r=>result(g,r,b))
  })
 }
+const times=['10:00','12:00','15:00','18:00','20:30']
+function itinerary(plan){
+ if(!plan)return ''
+ return `<ol class="itinerary">${plan.map((v,i)=>`<li style="--step:${i}">${photo('day',i,v)}<time dir="ltr">${times[i]}</time><strong>${t(sets.day[i].split(';')[v+1])}</strong></li>`).join('')}</ol>`
+}
 function result(g,r,b){
  musicKind=r.score!==undefined&&r.score/g.size<.6?"rain":g.kind
  const scored=r.score!==undefined,n=r.score/g.size
@@ -315,8 +326,22 @@ function result(g,r,b){
  const shared=r.same>=0&&g.kind==='match'?question(g,r.same):null
  const pair=shared?`<div class="together">${t('Allebei gekozen|You both picked|اتنينكن اخترتوا')}<strong>${esc(shared[b.answers[r.same]+1])}</strong></div>`:''
  const surprise=r.treat?`<details class="reveal"><summary>${t('Open je verrassing van|Open a surprise from|افتح مفاجأة من')} ${esc(g.name)}</summary>${track(r.treat)}</details>`:''
- const next={winter:'stars',quiz:'match',birthday:'stars',stars:'letter',letter:'birthday',vote:'quiz',pet:'stars',match:'flags',flags:'vote'}[g.kind]
- screen(video(clip)+`<h1>${label} ${t(msg)}</h1>`+pair+surprise+(window.speechSynthesis?button('say','🔊 Laat Bruno praten|🔊 Hear Bruno|🔊 اسمع برونو','soft'):'')+(scored?button('share','Deel score|Share score|شارك النتيجة'):'')+`<a href="#new/${g.kind}" class="primary">${t('Maak je eigen spel|Make your own|اعمل لعبتك')}</a><a class="gameLink soft" href="#new/${next}">${cover(next)}${t('Speel ook|Try next|جرّب كمان')} · ${title(next)} ↗</a>`)
+ if(g.kind==='day'){
+   musicKind='day'
+   screen(`<h1>${title('day')}</h1><b dir="auto">${esc(g.name)} &amp; ${esc(b.name)}</b>${itinerary(r.plan)}${small(r.score+'/5 '+t('keer hetzelfde gekozen|matching picks|اختيارات متطابقة'))}${surprise}`+button('plan','Deel het dagplan|Share our plan|شارك الخطة')+`<a class="soft gameLink" href="#new/duel">${cover('duel')}${title('duel')} ↗</a>`)
+   click('#plan',()=>share(base+'#new/day',[title('day'),...r.plan.map((v,i)=>times[i]+' · '+t(sets.day[i].split(';')[v+1]))].join('\n')))
+   notes([523,659,784,1047]);celebrate()
+   return
+ }
+ const rematch=['quiz','winter','match','flags'].includes(g.kind)&&!g.custom
+ const next={winter:'stars',quiz:'duel',birthday:'stars',stars:'letter',letter:'birthday',vote:'quiz',pet:'stars',match:'day',flags:'vote'}[g.kind]
+ screen(video(clip)+`<h1>${label} ${t(msg)}</h1>`+pair+surprise+(window.speechSynthesis?button('say','🔊 Laat Bruno praten|🔊 Hear Bruno|🔊 اسمع برونو','soft'):'')+(scored?button('share','Deel score|Share score|شارك النتيجة'):'')+(rematch?button('reverse','Daag terug uit · zelfde vragen|Challenge back · same questions|تحدّي بنفس الأسئلة','soft'):`<a href="#new/${g.kind}" class="primary">${t('Maak je eigen spel|Make your own|اعمل لعبتك')}</a>`)+`<a class="gameLink soft"  href="#new/${next}">${cover(next)}${t('Speel ook|Try next|جرّب كمان')} · ${title(next)} ↗</a>`)
+ if(rematch)click('#reverse',()=>{
+   // Only carry over the public question sequence. Never copy a reply or attachment.
+   const own={action:'create',kind:g.kind,size:g.size,name:b.name,order:g.order||Array.from({length:g.size},(_,i)=>i),answers:[]}
+   musicKind=g.kind
+   round(own,own)
+ })
  if($('#say'))click('#say',()=>{if(mute())$('#sound').click();speak(msg)})
  if(clip!=='rain')celebrate()
  notes(clip==='rain'?[440,392,330,247]:[523,659,784,1047,784,1047])
@@ -337,8 +362,9 @@ function detail(g,r,i){
  const [q,...opts]=question(g,j)
  return `<p>${esc(q)}<br><strong>${esc(opts[v])}</strong> ${g.key?g.key[j]===v?'✓':' → '+esc(opts[g.key[j]]):''}</p>`
  }).join('')
- return `<details><summary>${'#'+(i+1)} ${esc(r.name)} ${g.key?' · '+r.score+'/'+g.size:''}</summary>
- <p dir="auto">${esc(r.message)}</p>${track(r.track)}${r.photo?`<img loading="lazy" src="${esc(r.photo)}" alt="📷">`:''}${answers}
+ const rank=g.key&&g.kind!=='day'?g.rows.findIndex(other=>other.score===r.score)+1:i+1
+ return `<details><summary>${'#'+rank} ${esc(r.name)} ${g.key?' · '+r.score+'/'+g.size:''}</summary>
+ <p dir="auto">${esc(r.message)}</p>${itinerary(r.plan)}${track(r.track)}${r.photo?`<img loading="lazy" src="${esc(r.photo)}" alt="📷">`:''}${answers}
  ${button('remove'+i,'Verwijderen|Remove|حذف','quiet')}</details>`
 }
 function album(g,index){
@@ -349,6 +375,17 @@ function album(g,index){
  if(total>1)click('#next',()=>album(g,(index+1)%total))
  click('#done',()=>manage(g))
  notes([392,523,659])
+}
+function highlights(g){
+ if(!g.key||g.kind==='day'||!g.rows.length)return ''
+ const counts=g.key.map((v,i)=>g.rows.reduce((a,r)=>a+Number(r.answers[i]===v),0))
+ const total=counts.reduce((a,v)=>a+v,0)
+ const avg=Math.round(100*total/(g.size*g.count))
+ const i=counts.indexOf(Math.min(...counts))
+ const quiz=['winter','quiz'].includes(g.kind)
+ const found=counts[i]
+ return `<section class="recap"><strong>${avg}%</strong> ${t(quiz?'gemiddeld goed|correct on average|متوسط الإجابات الصح':'gemiddelde match|average match|متوسط التطابق')}
+ ${found===g.count?small('Iedereen koos hetzelfde!|Everyone agreed!|كلكن اخترتوا نفس الشي!'):`<p>${t(quiz?'Moeilijkste vraag|Toughest question|أصعب سؤال':'Minste overeenstemming|Least agreement|أقل اتفاق')} · ${found}/${g.count}</p><b>${esc(question(g,i)[0])}</b>`}</section>`
 }
 function manage(g){
  musicKind=g.kind
@@ -370,6 +407,7 @@ function manage(g){
  const votes=g.names.map((n,j)=>[n,g.rows.filter(r=>r.answers[i]===j).length]).sort((a,b)=>b[1]-a[1])
  return `<p>${esc(question(g,i)[0])}<br>${votes.filter(v=>v[1]===votes[0][1]).map(v=>esc(v[0])).join(' & ')} · ${votes[0][1]}/${g.count}</p>`
  }).join('')
+ content+=highlights(g)
  if(g.key)g.rows.sort((a,b)=>b.score-a.score)
  content+=g.rows.map((r,i)=>detail(g,r,i)).join('')
  }
@@ -398,6 +436,10 @@ function manage(g){
 }
 function route(){
  const [page,id,key]=location.hash.slice(1).split('/')
+ if(page==='new'&&id==='duel'){
+   musicKind='duel'
+   return startDuel({screen,t,button,click,notes,tile,video,celebrate,share,base},key)
+ }
  if(page==='mine')return dashboard()
  if(page==='new'&&Object.hasOwn(games,id))return create(id)
  if(!['play','manage','restore'].includes(page))return home()
@@ -415,6 +457,7 @@ function route(){
 window.addEventListener('hashchange',route)
 
 const photoMap={
+ day:[148,152,36,156,[16,17,18,56]],
  winter:[128,132,136,140,[7,9,10,11]],
  quiz:[0,4,8,12,16,20,24,64,28,32,36,40,44,68,72,76,80,84,88,92],
  match:[96,98,100,102,104,106,108,110,120,[91,17],[0,1],[8,9],[20,21],[36,38],[40,41],[12,14],[33,10],[44,28],[16,42],[11,34]],
@@ -487,7 +530,7 @@ function syncMusic(){
    soundtrack?.pause()
    return
  }
- const index=mixChoice()?mixChoice()-1:({winter:2,birthday:2,pet:2,vote:2,stars:1,letter:1,rain:1}[musicKind]??0)
+ const index=mixChoice()?mixChoice()-1:({day:2,duel:0,winter:2,birthday:2,pet:2,vote:2,stars:1,letter:1,rain:1}[musicKind]??0)
  if(index!==playingIndex){
    soundtrack?.pause()
    soundtrack=new Audio('/bear/theme'+index+'.mp3')

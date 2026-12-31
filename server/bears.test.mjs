@@ -13,7 +13,7 @@ async function setup(t){
  const start=()=>service({dir,clock:()=>now})
  return {run:start(),start,open:()=>{now=2000}}
 }
-for(const kind of ['quiz','winter','flags','match','vote','birthday','stars','letter','pet']){
+for(const kind of ['day','quiz','winter','flags','match','vote','birthday','stars','letter','pet']){
  test(kind,async t=>{
  const {run,start,open}=await setup(t)
  const size=sets[kind]?5:0
@@ -59,9 +59,9 @@ test('concurrency, countdown and validation',async t=>{
  assert.equal((await run({...game,action:'manage'})).count,10)
  await assert.rejects(service({})({action:'create',kind:'stars',name}),/storage/)
 })
-test('85 multilingual prompts',()=>{
+test('90 multilingual prompts',()=>{
  for(const qs of Object.values(sets)){
- assert.equal(qs.length,qs===sets.winter?5:20)
+ assert.equal(qs.length,qs===sets.winter||qs===sets.day?5:20)
  for(const q of qs)assert.equal(q.split(';')[0].split('|').length,3)
  }
 })
@@ -102,4 +102,16 @@ test('Music gifts unlock separately and never include arbitrary URLs',async t=>{
  assert.equal((await run(read)).rows,undefined)
  open()
  assert.equal((await run(read)).rows[0].track,'987654321AB')
+})
+
+test('day plans keep shared choices and alternate different ones',async t=>{
+ const {run}=await setup(t)
+ const b={action:'create',kind:'day',size:5,answers:[0,1,2,1,0],name}
+ await assert.rejects(run({...b,order:[4,3,2,1,0]}),/invalid/)
+ const game=await run(b)
+ const reply=await run({action:'send',id:game.id,name:'Luna',answers:[3,1,3,3,2]})
+ assert.deepEqual(reply.plan,[3,1,2,3,0])
+ assert.equal(reply.score,1)
+ assert.deepEqual((await run({...game,action:'manage'})).rows[0].plan,reply.plan)
+ assert.equal((await run({...game,action:'play'})).plan,undefined)
 })

@@ -126,3 +126,11 @@ sets.winter=[
  'Welk pakje zou ik openmaken?|Which gift would I open?|أي هدية بفتح؟;Rood|Red|أحمر;Groen|Green|أخضر;Blauw|Blue|أزرق;Goud|Gold|ذهبي',
  'Waar wil ik samen wakker worden?|Where should we wake up?|وين بتحب نفيق سوا؟;Sneeuwbos|Snowy forest|غابة مثلجة;Bergen|Mountains|جبال;Parijs|Paris|باريس;Tent|Campsite|مخيم'
 ]
+
+sets.day=[
+ 'Waar beginnen we mee?|How do we start?|بشو منبلّش؟;Croissants|Croissants|كرواسان;Wafels|Waffles|وافل;Fruitbowl|Fruit bowl|فواكه;Shakshuka|Shakshuka|شكشوكة',
+ 'Waar gaan we naartoe?|Where are we headed?|لوين منروح؟;Pretpark|Theme park|مدينة ملاهي;Museum|Museum|متحف;Bowlen|Bowling|بولينغ;Kajakken|Kayaking|كاياك',
+ 'Tijd voor iets lekkers?|Afternoon treat?|شو منتحلّى؟;Chocoladetaart|Chocolate cake|كيكة شوكولا;Aardbeientaart|Strawberry cake|تارت فريز;IJs|Ice cream|بوظة;Baklava|Baklava|بقلاوة',
+ 'Wat eten we samen?|What’s for dinner?|شو منتعشّى؟;Pizza|Pizza|بيتزا;Streetfood|Street food|أكل الشارع;Picknick|Picnic|نزهة;Sushi|Sushi|سوشي',
+ 'Hoe sluiten we af?|How do we end the day?|كيف منختم اليوم؟;Gamen|Video games|ألعاب;Filmavond|Movie night|فيلم;Dansen|Dancing|رقص;Sterren kijken|Stargazing|نتفرج عالنجوم'
+]

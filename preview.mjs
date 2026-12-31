@@ -6,8 +6,8 @@ import os from 'node:os'
 import path from 'node:path'
 const run=service({dir:path.join(os.homedir(),'.bearly-local')})
 const files={
- '/winter.mjs':'src/winter.mjs','/bear.css':'src/bear.css','/bears.mjs':'src/bears.mjs','/questions.mjs':'src/questions.mjs',
- ...Object.fromEntries(['winter.webp','set8.webp','set3.webp','set4.webp','set5.webp','set6.webp','set7.webp','theme0.mp3','theme1.mp3','theme2.mp3','set0.webp','set1.webp','set2.webp','friends.webp','hug.mp4','dance.mp4','rain.mp4','cake.mp4'].map(n=>['/bear/'+n,'public/bear/'+n]))
+ '/duel.mjs':'src/duel.mjs','/winter.mjs':'src/winter.mjs','/bear.css':'src/bear.css','/bears.mjs':'src/bears.mjs','/questions.mjs':'src/questions.mjs',
+ ...Object.fromEntries(['set9.webp','winter.webp','set8.webp','set3.webp','set4.webp','set5.webp','set6.webp','set7.webp','theme0.mp3','theme1.mp3','theme2.mp3','set0.webp','set1.webp','set2.webp','friends.webp','hug.mp4','dance.mp4','rain.mp4','cake.mp4'].map(n=>['/bear/'+n,'public/bear/'+n]))
 }
 createServer(async(req,res)=>{
  const send=(type,data,status=200)=>{

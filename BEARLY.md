@@ -39,3 +39,13 @@ Vóór een brede publieke lancering zijn een bewaarbeleid, misbruikmeldingen, up
 ## Wintereditie
 
 Het winterthema staat standaard aan. Met de sneeuwvlok in de kop zet je het aan of uit. De sneeuwlaag groeit ongeveer een minuut. Vier cadeaus landen verspreid over de eerste 24 seconden. Tik op een pakje voor een deelbare opdracht. De geopende pakjes worden per dag en per browser bijgehouden. De winterquiz blijft bereikbaar via /games#new/winter, ook wanneer het thema uit staat. Met minder beweging in je systeeminstellingen staan de vier cadeaus meteen klaar.
+
+## Fotoduel en Onze dag
+
+Open /games#new/duel voor een fotospel met 4, 6 of 8 paren. Kies solo of speel met twee personen op hetzelfde apparaat. Solo kun je na afloop een link met hetzelfde bord en de doelpogingen delen. Records staan alleen in deze browser en zijn per thema en bordgrootte gescheiden. Het is een vriendschappelijke uitdaging zonder geverifieerde scores. Lokale links werken alleen op de computer die de preview draait.
+
+Bij /games#new/day kiest ieder vijf activiteiten. Bij verschillen komt eerst de genodigde aan bod, daarna de maker, en zo verder. De ontvanger ziet het plan meteen en de maker vindt het bij de betreffende reactie. De deelknop deelt alleen het programma en een link om zelf een dag te plannen.
+
+De quiz, winterquiz, match en vlaggen hebben een terugwedstrijd met dezelfde vragen. Alleen de naam van de speler en de vraagvolgorde gaan mee. Antwoorden en bijlagen blijven bij de oorspronkelijke reactie.
+
+Test alle regels met node --test src/duel.test.mjs server/bears.test.mjs.
