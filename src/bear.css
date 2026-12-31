@@ -107,3 +107,43 @@ h2{font-size:21px}
  @keyframes land{from{opacity:0;transform:translateY(12px) scale(.96)}}
 }
 @media(max-width:420px){header{gap:3px}.brand{font-size:15px}.brand i{font-size:18px}header button{width:33px;min-width:30px}.tiles{gap:10px}.tiles .pick{padding:5px}}
+/* Photos are square crops from local, equal-cell contact sheets. */
+header{position:relative;z-index:5}
+.brand .tile,.gameLink .tile,.record .tile{width:46px;flex:none;margin:0;border-radius:14px}
+#mix{position:absolute;inset-inline-end:0;top:88%;background:var(--card);border-radius:20px;box-shadow:0 12px 40px #36213930;padding:14px 18px;min-width:215px;border:1px solid var(--line)}
+#mix label{margin:0}
+.grid a{overflow:hidden;padding:0 0 18px;gap:4px;box-shadow:0 5px 16px #30113e09}
+.grid .cover{width:100%;aspect-ratio:1.28;display:flex;align-items:center;overflow:hidden;margin-bottom:10px}
+.grid .cover .tile{display:block;width:100%;max-width:none;filter:none;border-radius:0;animation:none;transition:transform .55s}
+.grid a:hover .cover .tile,.grid a:focus-visible .cover .tile{transform:scale(1.09)}
+.grid strong,.grid small{padding-inline:7%}
+.grid a:after{background:#fffc;backdrop-filter:blur(8px)}
+.art .tile{max-width:145px;border-radius:30px;box-shadow:0 9px 28px #2b0c331c;border:4px solid var(--card);transform:rotate(-4deg);margin:0 auto 18px}
+.mini .tile{width:76px;border-radius:22px}
+.record,.gameLink,.together{display:flex;align-items:center;justify-content:flex-start;gap:14px;padding:12px;border-radius:18px;text-align:start}
+.record,.together{background:var(--paper);margin:12px auto}
+.together{justify-content:center;flex-wrap:wrap}
+.record .tile{border-radius:50%}
+.memory{padding:10px 10px 18px;border-radius:20px;background:var(--paper);margin:18px auto;box-shadow:0 8px 26px #43213717;transform:rotate(-1deg)}
+.memory img,.memory>.tile{width:100%;max-width:none;max-height:42vh;object-fit:contain;border-radius:15px}
+.memory>.tile{max-width:min(100%,42vh)}
+.sky .tile{width:44px;border-radius:50%}
+.reveal summary{padding:6px}
+@media(prefers-reduced-motion:no-preference){
+ .memory,.reveal[open] .record{animation:unfold .55s ease-out}
+ .record:hover .tile{animation:spin 4s linear infinite}
+ .grid a{animation:land .4s backwards}
+ .grid a:nth-child(even){animation-delay:.09s}
+ .art .tile{animation:unfold .42s ease-out}
+ @keyframes unfold{from{transform:perspective(460px) rotateY(-46deg) scale(.93);opacity:.2}}
+ @keyframes spin{to{transform:rotate(360deg)}}
+}
+@media(max-width:600px){
+ .grid a{padding-bottom:12px;border-radius:20px}
+ .grid .cover{margin-bottom:5px}
+ .grid a:after{top:8px;inset-inline-end:8px;font-size:13px;width:25px;height:25px;line-height:25px}
+ .brand .tile{width:32px;border-radius:50%}
+ .art .tile{max-width:106px}
+ .brand{line-height:1.1}
+}
+#preview{width:100%;max-height:225px;object-fit:contain;margin-block:12px;border-radius:20px}

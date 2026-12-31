@@ -7,7 +7,7 @@ import path from 'node:path'
 const run=service({dir:path.join(os.homedir(),'.bearly-local')})
 const files={
  '/bear.css':'src/bear.css','/bears.mjs':'src/bears.mjs','/questions.mjs':'src/questions.mjs',
- ...Object.fromEntries(['set0.webp','set1.webp','set2.webp','friends.webp','hug.mp4','dance.mp4','rain.mp4','cake.mp4'].map(n=>['/bear/'+n,'public/bear/'+n]))
+ ...Object.fromEntries(['set3.webp','set4.webp','set5.webp','set6.webp','set7.webp','theme0.mp3','theme1.mp3','theme2.mp3','set0.webp','set1.webp','set2.webp','friends.webp','hug.mp4','dance.mp4','rain.mp4','cake.mp4'].map(n=>['/bear/'+n,'public/bear/'+n]))
 }
 createServer(async(req,res)=>{
  const send=(type,data,status=200)=>{
@@ -26,6 +26,6 @@ createServer(async(req,res)=>{
  const file=files[req.url],ext=file.split('.').pop()
  let data=await readFile(new URL(file,import.meta.url))
  if(file==='src/bears.mjs')data=data.toString().replace("import './bear.css'",'').replace('import.meta.env.VITE_API_BASE_URL',"''")
- send({mjs:'text/javascript',css:'text/css',mp4:'video/mp4',webp:'image/webp'}[ext],data)
+ send({mjs:'text/javascript',css:'text/css',mp3:'audio/mpeg',mp4:'video/mp4',webp:'image/webp'}[ext],data)
  }catch(e){send('application/json',JSON.stringify({error:e.publicCode||'invalid'}),400)}
 }).listen(4173,'127.0.0.1',()=>console.log('http://127.0.0.1:4173/games'))

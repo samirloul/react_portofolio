@@ -18,6 +18,21 @@ function answers(g,a){
   check(a.every(v=>Number.isInteger(v)&&v>=0&&v<max))
   return a
 }
+// Store a YouTube video ID only. No third-party requests before the visitor opens it.
+function youtube(raw){
+  if(!raw)return ''
+  let url
+  try{url=new URL(str(raw,600,true))}catch{fail('youtube')}
+  check(url.protocol==='https:'&&!url.username&&!url.password&&!url.port,'youtube')
+  const host=url.hostname.replace(/^www\./,'')
+  let id
+  if(host==='youtu.be')id=url.pathname.slice(1)
+  if(['youtube.com','m.youtube.com','music.youtube.com'].includes(host)){
+    id=url.pathname==='/watch'?url.searchParams.get('v'):url.pathname.match(/^\/(?:shorts|embed|live)\/([^/]+)\/?$/)?.[1]
+  }
+  check(typeof id==='string'&&/^[\w-]{11}$/.test(id),'youtube')
+  return id
+}
 function media(v){
   if(!v)return ''
   check(typeof v==='string'&&v.length<135000&&/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+=*$/.test(v))
@@ -32,7 +47,7 @@ function build(b,now){
   if(unlock||kind==='birthday'||kind==='letter')check(Number.isSafeInteger(unlock)&&unlock>now&&unlock<=now+day*731,'time')
   const names=kind==='vote'&&Array.isArray(b.names)?b.names.map(n=>str(n,24,true)):[]
   if(kind==='vote')check(names.length>=2&&names.length<=10&&new Set(names).size===names.length)
-  const g={id:token(),kind,size,unlock,names,name:str(b.name,30,true),rows:[],closed:false,created:now}
+  const g={id:token(),treat:youtube(b.youtube),kind,size,unlock,names,name:str(b.name,30,true),rows:[],closed:false,created:now}
   if(kind==='letter')g.letter=str(b.letter,800,true)
   if(size){
     if(b.order!==undefined){
@@ -60,7 +75,7 @@ function view(g,owner,now){
     data.days=new Set(g.rows.map(r=>Math.floor(r.at/day))).size
     data.food=g.rows.length
   }
-  if(owner&&!locked)Object.assign(data,{rows:g.rows,key:g.key})
+  if(owner&&!locked)Object.assign(data,{rows:g.rows,key:g.key,treat:g.treat})
   return data
 }
 function update(g,b,now){
@@ -70,7 +85,7 @@ function update(g,b,now){
     check(!g.closed,'closed')
     check(g.rows.length<100,'full')
     check(g.kind!=='letter'||now>=g.unlock,'locked')
-    const r={id:token(),at:now,name:str(b.name,30,true),message:str(b.message||'',600,['birthday','stars','pet'].includes(g.kind)),photo:media(b.photo),gift:str(b.gift||'',12),answers:answers(g,b.answers)}
+    const r={id:token(),at:now,name:str(b.name,30,true),message:str(b.message||'',600,['birthday','stars','pet'].includes(g.kind)),track:youtube(b.youtube),photo:media(b.photo),gift:str(b.gift||'',12),answers:answers(g,b.answers)}
     if(g.kind==='pet'){
       const player=digest(str(b.player,60,true))
       check(!g.rows.some(x=>x.player===player&&Math.floor(x.at/day)===Math.floor(now/day)),'today')
@@ -78,7 +93,7 @@ function update(g,b,now){
     }
     if(g.key)r.score=r.answers.filter((v,i)=>v===g.key[i]).length
     g.rows.push(r)
-    return {score:r.score,count:g.rows.length}
+    return {score:r.score,count:g.rows.length,treat:g.treat||'',same:g.kind==='match'?g.key.findIndex((v,i)=>v===r.answers[i]):undefined}
   }
   check(owner,'denied')
   if(b.action==='delete')return null

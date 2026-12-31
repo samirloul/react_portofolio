@@ -6,7 +6,8 @@ const root=$('#root')
 const langs=['nl','en','ar']
 let lang=localStorage.bearLang||navigator.language.slice(0,2)
 if(!langs.includes(lang))lang='en'
-const t=s=>s.split('|')[langs.indexOf(lang)]??s.split('|')[0]
+const clean=s=>s.replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu,'').trim()
+const t=s=>clean(s.split('|')[langs.indexOf(lang)]??s.split('|')[0])
 const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const games={
  quiz:['🧠','Ken je mij?|Know me?|قديش بتعرفني؟','Raad mijn favorieten|Guess my favourites|خمّن شو بحب','#ffe1a3'],
@@ -64,6 +65,7 @@ const save=(id,data)=>{
  localStorage.bearGames=JSON.stringify(m)
 }
 const errors={
+ youtube:'Gebruik een geldige https-link van YouTube.|Enter a valid HTTPS YouTube link.|أدخل رابط يوتيوب صحيح يبدأ بـ https',
  time:'Kies een tijd in de komende twee jaar.|Choose a time within two years.|اختار وقت خلال سنتين',
  storage:'Opslag nog niet aangesloten.|Storage not connected yet.|التخزين مو جاهز',
  today:'Bruno zit vol! Morgen weer 🐻|Full tummy! Come back tomorrow 🐻|برونو شبع، ارجع بكرا 🐻',
@@ -103,45 +105,67 @@ const submit=f=>{$('form').onsubmit=e=>{e.preventDefault();if(!busy)f()}}
 const val=id=>$('#'+id).value.trim()
 const go=h=>{if(location.hash==='#'+h)route();else location.hash=h}
 const title=k=>t(games[k][1])
-const intro=k=>`<div class="big">${games[k][0]}</div><h1>${title(k)}</h1>`
+const cover=k=>tile(48+Object.keys(games).indexOf(k))
+const intro=k=>`<div class="art">${cover(k)}</div><h1>${title(k)}</h1>`
 const video=k=>`<video muted playsinline loop ${matchMedia('(prefers-reduced-motion: reduce)').matches?'controls':'autoplay'} poster="/bear/friends.webp" src="/bear/${k}.mp4"></video>`
 const date=n=>new Date(n).toLocaleString(lang,{dateStyle:'medium',timeStyle:'short'})
+const inviteCopy={
+ quiz:'Hoe goed ken je me? Klop mijn vrienden!|How well do you know me? Beat my friends!|قديش بتعرفني؟ تحدّى رفقاتي!',
+ birthday:'Laat een wens achter. Ik mag pas op mijn verjaardag kijken!|Leave me a wish. I can only open it on my birthday!|اتركلي أمنية بفتحها بعيد ميلادي!',
+ match:'Zou jij hetzelfde kiezen als ik?|Would you choose the same as me?|بتختار نفس اختياراتي؟',
+ stars:'Laat een ster achter in mijn hemel.|Leave a star in my sky.|اترك نجمة بسماي.',
+ letter:'Ik heb een brief voor je verstopt.|I hid a letter for you.|خبيتلك رسالة.',
+ pet:'Help je Bruno vandaag te voeren?|Help me feed Bruno today?|منطعمي برونو سوا اليوم؟',
+ vote:'Wie van ons? Tijd om te stemmen!|Which of us? Time to vote!|مين فينا؟ يلا نصوّت!',
+ flags:'Waar ligt jouw grens? Vergelijk met mij.|Where do you draw the line? Compare with me.|وين حدودك؟ قارن معي.'
+}
 const invitation=id=>base+'#play/'+id
 function screen(body,wide=false){
+ if($("#preview")?.src)URL.revokeObjectURL($("#preview").src)
  clearInterval(timer)
  window.speechSynthesis?.cancel()
  document.documentElement.lang=lang
  document.documentElement.dir=lang==='ar'?'rtl':'ltr'
  document.title='Bearly Friends 🐻'
- root.innerHTML=`<header><a href="#home" class="brand"><i>🐻</i> Bearly Friends</a>
- <button id="music" aria-label="${t('Muziek|Music|موسيقى')}" aria-pressed="${localStorage.bearMusic!=='off'&&!mute()}">${localStorage.bearMusic==='off'||mute()?'♩':'♫'}</button>
+ root.innerHTML=`<header><a href="#home" class="brand">${tile(50)} Bearly Friends</a>
+ <button id="music" aria-label="${t('Muziek|Music|موسيقى')}" aria-expanded="false">♫</button>
+ <div id="mix" hidden>${field('Soundtrack|Soundtrack|الموسيقى',`<select id="track">${['Per spel|By game|حسب اللعبة','Velvet Café','Moon Letters','Sun Picnic','Uit|Off|إيقاف'].map((label,i)=>`<option value="${i}" ${i===mixChoice()?'selected':''}>${t(label)}</option>`).join('')}</select>`)}</div>
  <button id="theme"  aria-label="${t('Thema|Theme|المظهر')}">◐</button>
- <button id="sound" aria-label="${t('Geluid|Sound|الصوت')}">${mute()?'🔇':'🔊'}</button>
+ <button id="sound" aria-label="${t('Geluid|Sound|الصوت')}">${mute()?'×':'◖))'}</button>
  <select aria-label="Language" id="lang">${langs.map(l=>`<option value="${l}" ${l===lang?'selected':''}>${l.toUpperCase()}</option>`).join('')}</select></header>
  <main class="${wide?'wide':'panel'}">${body}<div role="status" id="alert"></div></main>
- <footer><a href="#home">⌂ ${t('Spelen|Play|العب')}</a><a href="#mine">💌 ${t('Mijn games|My games|ألعابي')}</a></footer>`
+ <footer><a href="#home">⌂ ${t('Spelen|Play|العب')}</a><a href="#mine">${t('Mijn games|My games|ألعابي')}</a></footer>`
  $('#lang').onchange=e=>{localStorage.bearLang=lang=e.target.value;route()}
  click('#music',()=>{
-   const on=localStorage.bearMusic==='off'||mute()
-   localStorage.bearMusic=on?'on':'off'
-   if(on&&mute())$('#sound').click()
-   syncMusic()
+   $('#mix').hidden=!$('#mix').hidden
+   $('#music').setAttribute('aria-expanded',String(!$('#mix').hidden))
  })
- click('#sound',()=>{localStorage.bearMute=mute()?'0':'1';if(mute())window.speechSynthesis?.cancel();$('#sound').textContent=mute()?'🔇':'🔊';notes([660,880]);syncMusic()})
+ $('#track').onchange=()=>{
+   localStorage.mixChoice=val('track')
+   if(mixChoice()!==4&&mute())$('#sound').click()
+   started=true
+   syncMusic()
+ }
+ syncMusic()
+ click('#sound',()=>{localStorage.bearMute=mute()?'0':'1';if(mute())window.speechSynthesis?.cancel();$('#sound').textContent=mute()?'×':'◖))';notes([660,880]);syncMusic()})
  click('#theme',()=>{localStorage.bearTheme=document.body.classList.toggle('dark')?'dark':''})
  scrollTo(0,0)
 }
 document.body.classList.toggle('dark',localStorage.bearTheme==='dark')
 document.addEventListener('click',e=>{if(e.target.closest('button,a')&&!e.target.closest('.pick'))notes([625])})
 function home(){
+ musicKind='quiz'
  screen(`<section class="hero"><div><b>BRUNO & LUNA</b><h1>${t('Jij, ik & een spelletje?|You, me & a game?|أنا وإنت ولعبة؟')}</h1>
  ${small('Kies een spel en stuur je link. Geen account nodig.|Pick a game. Send the link. No signup.|اختار لعبة وابعت الرابط بلا تسجيل.')}
  <a class="primary" href="#new/quiz">${t('Start een quiz|Start a quiz|ابدأ تحدّي')} ↗</a></div>
  <img src="/bear/friends.webp" alt="Bruno & Luna"></section>
  <div class="row"><h2>${t('Kies je spel|Pick a game|اختار لعبتك')}</h2><a href="#mine">${t('Mijn games|My games|ألعابي')} ↗</a></div>
- <div class="grid">${Object.entries(games).map(([k,[emoji,label,sub,color]])=>`<a href="#new/${k}" style="background:${color}"><span>${emoji}</span><strong>${t(label)}</strong><small>${t(sub)}</small></a>`).join('')}</div>`,true)
+ <div class="grid">${Object.entries(games).map(([k,[emoji,label,sub,color]])=>`<a href="#new/${k}" style="background:${color}"><div class="cover">${cover(k)}</div><strong>${t(label)}</strong><small>${t(sub)}</small></a>`).join('')}</div>`,true)
 }
 const count=()=>field('Ronde|Round|الجولة',`<select id="size"><option value="5">${t('5 vragen · snel|5 questions · quick|٥ أسئلة سريعة')}</option><option value="10">${t('10 vragen|10 questions|١٠ أسئلة')}</option><option value="20">${t('20 vragen|20 questions|٢٠ سؤال')}</option></select>`)
+
+const songField=own=>field(own?'Verrassing na het spelen · YouTube (optioneel)|After-game surprise · YouTube (optional)|مفاجأة بعد اللعب · يوتيوب اختياري':'Een liedje voor de maker · YouTube (optioneel)|A song for the host · YouTube (optional)|أغنية لصاحب اللعبة · يوتيوب اختياري','<input type="url" id="youtube" dir="ltr" maxlength="600" placeholder="https://youtu.be/…" autocomplete="off">')
+const track=id=>id?`<a class="record" href="https://www.youtube.com/watch?v=${esc(id)}" target="_blank" rel="noopener noreferrer">${tile(59)}<strong>${t('Open op YouTube|Open on YouTube|افتح على يوتيوب')} ↗</strong></a>`:''
 function create(kind){
  const timed=['birthday','letter','stars'].includes(kind)
  musicKind=kind
@@ -149,10 +173,17 @@ function create(kind){
  (timed?field('Openen op|Unlock on|موعد الفتح',`<input id="unlock" type="datetime-local" ${kind==='stars'?'':'required'}>`)+small((kind==='stars'?t('Leeg = direct. |Blank = now. |فارغ = فوراً '):'')+Intl.DateTimeFormat().resolvedOptions().timeZone):'')+
  (kind==='letter'?field('Extra zin (optioneel)|Optional extra line|جملة إضافية اختيارية','<textarea id="letter" maxlength="800"></textarea>')+small('Iedereen met de speellink kan straks de brief lezen.|Anyone with the play link can read it after unlocking.|كل مين معه الرابط بيقدر يقرأها بعد الفتح'):'')+
  (kind==='vote'?field('2–10 namen, één per regel|2–10 names, one per line|٢–١٠ أسماء، كل اسم بسطر','<textarea required id="names" maxlength="250"></textarea>'):'')+
- small('Bewaar straks je privélink voor je resultaten.|Keep your private link for results.|احتفظ برابط النتائج الخاص فيك'),
+ songField(true)+small('Bewaar straks je privélink voor je resultaten.|Keep your private link for results.|احتفظ برابط النتائج الخاص فيك'),
  'Kies je antwoorden|Pick your answers|اختار إجاباتك'))
  submit(()=>{
- const b={action:'create',kind,name:val('name'),size:sets[kind]?+val('size'):0,answers:[]}
+ const b={action:'create',youtube:val('youtube'),kind,name:val('name'),size:sets[kind]?+val('size'):0,answers:[]}
+ if(b.youtube){
+   let u
+   try{u=new URL(b.youtube)}catch{return warn('youtube')}
+   const host=u.hostname.replace(/^www\./,'')
+   const id=host==='youtu.be'?u.pathname.slice(1):['youtube.com','m.youtube.com','music.youtube.com'].includes(host)?(u.pathname==='/watch'?u.searchParams.get('v'):u.pathname.match(/^\/(?:shorts|embed|live)\/([^/]+)\/?$/)?.[1]):null
+   if(u.protocol!=='https:'||u.port||u.username||u.password||!id||!/^[\w-]{11}$/.test(id))return warn('youtube')
+ }
  if(timed)b.unlock=val('unlock')?new Date(val('unlock')).getTime():0
  if(kind==='letter')b.letter=val('letter')
  if(kind==='vote')b.names=val('names').split(/\n/).map(x=>x.trim()).filter(Boolean)
@@ -177,7 +208,10 @@ function publish(b){
 }
 function question(g,i){
  if(!i&&g.custom)return [g.custom,...g.options]
- const a=sets[g.kind][g.order?.[i]??i].split(';').map(t)
+ const idx=g.order?.[i]??i
+ const a=sets[g.kind][idx].split(';').map(t)
+ if(g.kind==='quiz'&&idx===7)return [a[0],...['Blauw|Blue|أزرق','Zwart|Black|أسود','Roze|Pink|زهري','Groen|Green|أخضر'].map(t)]
+ if(g.kind==='match'&&idx===7)return [a[0],t('Zoet|Sweet|حلو'),t('Zout|Salty|مالح')]
  if(g.kind==='flags')a.push(t('🟢 Prima|🟢 Fine|🟢 عادي'),t('🟡 Twijfel|🟡 Unsure|🟡 محتار'),t('🔴 Red flag|🔴 Red flag|🔴 خط أحمر'))
  if(g.kind==='vote')a.push(...g.names)
  return a
@@ -192,7 +226,7 @@ function round(g,b){
  return
  }
  const [q,...opts]=question(g,i)
- screen(`<b>${own?t('Jouw keuze|Your pick|اختيارك'):esc(g.name)} · ${i+1}/${g.size}</b><progress value="${i+1}" max="${g.size}"></progress><h1>${esc(q)}</h1>`+choices(!i&&g.custom?'legacy':g.kind,g.order?.[i]??i,opts)+(i?button('back','Terug|Back|رجوع','quiet'):''))
+ screen((['vote','flags'].includes(g.kind)?`<div class="art mini">${cover(g.kind)}</div>`:'')+`<b>${own?t('Jouw keuze|Your pick|اختيارك'):esc(g.name)} · ${i+1}/${g.size}</b><progress value="${i+1}" max="${g.size}"></progress><h1>${esc(q)}</h1>`+choices(!i&&g.custom?'legacy':g.kind,g.order?.[i]??i,opts)+(i?button('back','Terug|Back|رجوع','quiet'):''))
  bindChoices(opts,j=>{b.answers.push(j);round(g,b)})
  if(i)click('#back',()=>{b.answers.pop();round(g,b)})
 }
@@ -205,7 +239,7 @@ function countdown(g,refresh){
  }
  timer=setInterval(tick,1000);tick()
 }
-const locked=g=>`<p>🔒 ${date(g.unlock)}</p><strong dir="ltr" id="clock"></strong>${small('dagen · uren · minuten · seconden|days · hours · minutes · seconds|أيام · ساعات · دقائق · ثواني')}`
+const locked=g=>`<p>${date(g.unlock)}</p><strong dir="ltr" id="clock"></strong>${small('dagen · uren · minuten · seconden|days · hours · minutes · seconds|أيام · ساعات · دقائق · ثواني')}`
 function play(g){
  musicKind=g.kind
  let head=intro(g.kind)+decorations(g)+`<h2 dir="auto">${esc(g.name)}</h2>`
@@ -215,7 +249,7 @@ function play(g){
  if(g.locked){screen(head);countdown(g,route);return}
  head+=`<blockquote dir="auto">${esc(g.letter)}</blockquote>`
  }
- if(g.kind==='pet')head+=video('dance')+`<b>Lv. ${1+Math.floor(g.days/3)} · 🍓 × ${g.food}</b>`
+ if(g.kind==='pet')head+=video('dance')+`<b>Lv. ${1+Math.floor(g.days/3)} · × ${g.food}</b>`
  screen(head+form(person(),g.size?'Spelen|Play|العب':'Verder|Next|كمّل'))
  if(g.locked)countdown(g,route)
  submit(()=>{
@@ -245,31 +279,42 @@ const prompts={
 function finish(g,b){
  const qs=prompts[g.kind]
  const icons={birthday:['🎁','🌹','🎈'],stars:['⭐','🌙','☄️'],pet:['🍓','🍯','🍪']}[g.kind]
- screen(intro(g.kind)+form((icons?field('Kies er één|Pick one|اختار واحد',`<select id="gift">${icons.map((icon,j)=>`<option value="${icon}" ${g.picks?.at(-1)===j?'selected':''}>${icon} ${t(qs[j])}</option>`).join('')}</select>`):'')+
+ screen(intro(g.kind)+form((icons?field('Kies er één|Pick one|اختار واحد',`<select id="gift">${icons.map((icon,j)=>`<option value="${icon}" ${g.picks?.at(-1)===j?'selected':''}>${t(qs[j])}</option>`).join('')}</select>`):'')+
  field(qs?'Je bericht|Your message|رسالتك':'Berichtje? Mag ook leeg blijven.|Optional note|رسالة اختيارية',`<textarea id="msg" maxlength="600" ${qs?'required':''}></textarea>`)+
- field('Foto toevoegen · optioneel|Photo · optional|صورة اختيارية','<input id="pic" type="file" accept="image/jpeg,image/png,image/webp">')+
+ songField(false)+field('Foto toevoegen · optioneel|Photo · optional|صورة اختيارية','<input id="pic" type="file" accept="image/jpeg,image/png,image/webp"><img hidden id="preview" alt="">')+
  small('De maker ziet je naam, antwoorden en bijlagen.|The creator sees your name, answers and attachments.|صاحب اللعبة بيشوف اسمك وإجاباتك ومرفقاتك')+
  (g.size?button('back','Terug|Back|رجوع','quiet'):''),
  g.size?'Verstuur & bekijk uitslag|Send & see result|ابعت وشوف النتيجة':'Verstuur|Send|إرسال'))
+ $('#pic').onchange=()=>{
+   const preview=$('#preview')
+   if(preview.src)URL.revokeObjectURL(preview.src)
+   const file=$('#pic').files[0]
+   preview.hidden=!file
+   if(file)preview.src=URL.createObjectURL(file)
+ }
  if(g.size)click('#back',()=>{b.answers.pop();round(g,b)})
  submit(async()=>{
- b.message=val('msg');b.gift=icons?val('gift'):''
+ b.youtube=val('youtube');b.message=val('msg');b.gift=icons?val('gift'):''
  if(g.kind==='pet')b.player=localStorage.bearPlayer|| (localStorage.bearPlayer=crypto.randomUUID())
  try{b.photo=await resize($('#pic').files[0])}catch{return warn('photo')}
- request(b,r=>result(g,r))
+ request(b,r=>result(g,r,b))
  })
 }
-function result(g,r){
+function result(g,r,b){
  musicKind=r.score!==undefined&&r.score/g.size<.6?"rain":g.kind
  const scored=r.score!==undefined,n=r.score/g.size
  const clip=!scored?g.kind==='birthday'?'cake':'dance':n===1?'hug':n<.6?'rain':'dance'
  const msg=!scored?g.locked?'Veilig ingepakt! 🤫|Sealed up! 🤫|خبّيناها منيح 🤫':'Verstuurd! 💌|Sent! 💌|وصلت 💌':n===1?'Twee beren, één brein!|Two bears, one brain!|دبّين وعقل واحد!':n<.6?g.kind==='quiz'?'Ik pak mijn koffers… 🥲|I’m packing my bags… 🥲|خلص عم لمّ غراضي 🥲':'Tegenpolen!|Opposites!|عكس بعض!':'Jij mag blijven! 🫶|You can stay! 🫶|خلص بتضل معنا 🫶'
  const label=scored?(g.kind==='quiz'?r.score+'/'+g.size:Math.round(n*100)+'%'):''
- screen(video(clip)+`<h1>${label} ${t(msg)}</h1>`+(window.speechSynthesis?button('say','🔊 Laat Bruno praten|🔊 Hear Bruno|🔊 اسمع برونو','soft'):'')+(scored?button('share','Deel score|Share score|شارك النتيجة'):'')+`<a href="#new/${g.kind}" class="primary">${t('Maak je eigen spel|Make your own|اعمل لعبتك')}</a>`)
+ const shared=r.same>=0&&g.kind==='match'?question(g,r.same):null
+ const pair=shared?`<div class="together">${t('Allebei gekozen|You both picked|اتنينكن اخترتوا')}<strong>${esc(shared[b.answers[r.same]+1])}</strong></div>`:''
+ const surprise=r.treat?`<details class="reveal"><summary>${t('Open je verrassing van|Open a surprise from|افتح مفاجأة من')} ${esc(g.name)}</summary>${track(r.treat)}</details>`:''
+ const next={quiz:'match',birthday:'stars',stars:'letter',letter:'birthday',vote:'quiz',pet:'stars',match:'flags',flags:'vote'}[g.kind]
+ screen(video(clip)+`<h1>${label} ${t(msg)}</h1>`+pair+surprise+(window.speechSynthesis?button('say','🔊 Laat Bruno praten|🔊 Hear Bruno|🔊 اسمع برونو','soft'):'')+(scored?button('share','Deel score|Share score|شارك النتيجة'):'')+`<a href="#new/${g.kind}" class="primary">${t('Maak je eigen spel|Make your own|اعمل لعبتك')}</a><a class="gameLink soft" href="#new/${next}">${cover(next)}${t('Speel ook|Try next|جرّب كمان')} · ${title(next)} ↗</a>`)
  if($('#say'))click('#say',()=>{if(mute())$('#sound').click();speak(msg)})
  if(clip!=='rain')celebrate()
  notes(clip==='rain'?[440,392,330,247]:[523,659,784,1047,784,1047])
- if(scored)click('#share',()=>share(invitation(g.id),'🐻 '+label+' · '+title(g.kind)))
+ if(scored)click('#share',()=>share(invitation(g.id),''+label+' · '+title(g.kind)))
 }
 async function share(url,text){
  try{
@@ -279,16 +324,25 @@ async function share(url,text){
  }catch(e){if(e.name!=='AbortError')prompt(t('Kopieer|Copy|انسخ'),text+' '+url)}
 }
 function dashboard(){
- screen(`<h1>💌 ${t('Mijn games|My games|ألعابي')}</h1>`+small('Op dit apparaat|On this device|على هالجهاز')+Object.entries(mine()).reverse().map(([id,m])=>`<a class="soft" href="#manage/${id}">${games[m.kind][0]} ${title(m.kind)} · ${esc(m.name)}</a>`).join('')+`<a class="primary" href="#home">+ ${t('Nieuw spel|New game|لعبة جديدة')}</a>`)
+ screen(`<h1>${t('Mijn games|My games|ألعابي')}</h1>`+small('Op dit apparaat|On this device|على هالجهاز')+Object.entries(mine()).reverse().map(([id,m])=>`<a class="soft gameLink" href="#manage/${id}">${cover(m.kind)} ${title(m.kind)} · ${esc(m.name)}</a>`).join('')+`<a class="primary" href="#home">+ ${t('Nieuw spel|New game|لعبة جديدة')}</a>`)
 }
 function detail(g,r,i){
  const answers=r.answers.map((v,j)=>{
  const [q,...opts]=question(g,j)
- return `<p>${esc(q)}<br><strong>${esc(opts[v])}</strong> ${g.key?g.key[j]===v?'✅':' → '+esc(opts[g.key[j]]):''}</p>`
+ return `<p>${esc(q)}<br><strong>${esc(opts[v])}</strong> ${g.key?g.key[j]===v?'✓':' → '+esc(opts[g.key[j]]):''}</p>`
  }).join('')
- return `<details><summary>${r.gift?esc(r.gift):'#'+(i+1)} ${esc(r.name)} ${g.key?' · '+r.score+'/'+g.size:''}</summary>
- <p dir="auto">${esc(r.message)}</p>${r.photo?`<img loading="lazy" src="${esc(r.photo)}" alt="📷">`:''}${answers}
+ return `<details><summary>${'#'+(i+1)} ${esc(r.name)} ${g.key?' · '+r.score+'/'+g.size:''}</summary>
+ <p dir="auto">${esc(r.message)}</p>${track(r.track)}${r.photo?`<img loading="lazy" src="${esc(r.photo)}" alt="📷">`:''}${answers}
  ${button('remove'+i,'Verwijderen|Remove|حذف','quiet')}</details>`
+}
+function album(g,index){
+ const r=g.rows[index],total=g.rows.length
+ const position=(index+1)+' / '+total
+ screen(`<b>${position}</b><article class="memory">${r.photo?`<img src="${esc(r.photo)}" alt="">`:cover(g.kind)}<h2 dir="auto">${esc(r.name)}</h2><p dir="auto">${esc(r.message)}</p>${r.score==null?'':`<strong>${r.score}/${g.size}</strong>`}${track(r.track)}</article>`+
+ (total>1?button('next','Volgende herinnering|Next memory|الذكرى التالية'):'')+button('done','Terug|Back|رجوع','soft'))
+ if(total>1)click('#next',()=>album(g,(index+1)%total))
+ click('#done',()=>manage(g))
+ notes([392,523,659])
 }
 function manage(g){
  musicKind=g.kind
@@ -300,11 +354,15 @@ function manage(g){
  if(g.locked)content=locked(g)+small('Bruno bewaakt je cadeaus. 🤫|Bruno is guarding your gifts. 🤫|برونو عم يحرس هداياك 🤫')
  else{
  if(g.kind==='birthday')content+=video('cake')+button('party','🎉 Feestje!|🎉 Party!|🎉 يلا نحتفل','soft')
- if(g.kind==='stars'&&g.count)content+='<div class="sky">'+g.rows.map((r,i)=>`<button type="button" id="star${i}" aria-label="${i+1}">${esc(r.gift||'⭐')}</button>`).join('')+'</div>'
+ if(g.kind==='stars'&&g.count)content+='<div class="sky">'+g.rows.map((r,i)=>`<button type="button" id="star${i}" aria-label="${i+1}">${tile(115)}</button>`).join('')+'</div>'
+ if(g.treat)content+=track(g.treat)
+ const songs=g.rows.filter(row=>row.track)
+ if(songs.length)content+=`<details><summary>${t('Onze mixtape|Our mixtape|أغانينا')} · ${songs.length}</summary>${songs.map(row=>`<p dir="auto">${esc(row.name)}</p>${track(row.track)}`).join('')}</details>`
+ if(g.rows.length)content+=button('album','Open herinneringen|Open memories|افتح الذكريات','soft')
  if(g.letter)content+=`<blockquote>${esc(g.letter)}</blockquote>`
  if(g.kind==='vote'&&g.count)content+=Array.from({length:g.size},(_,i)=>{
  const votes=g.names.map((n,j)=>[n,g.rows.filter(r=>r.answers[i]===j).length]).sort((a,b)=>b[1]-a[1])
- return `<p>${esc(question(g,i)[0])}<br>🏆 ${votes.filter(v=>v[1]===votes[0][1]).map(v=>esc(v[0])).join(' & ')} · ${votes[0][1]}/${g.count}</p>`
+ return `<p>${esc(question(g,i)[0])}<br>${votes.filter(v=>v[1]===votes[0][1]).map(v=>esc(v[0])).join(' & ')} · ${votes[0][1]}/${g.count}</p>`
  }).join('')
  if(g.key)g.rows.sort((a,b)=>b.score-a.score)
  content+=g.rows.map((r,i)=>detail(g,r,i)).join('')
@@ -317,12 +375,13 @@ function manage(g){
  button('refresh','↻ Vernieuwen|↻ Refresh|↻ تحديث','soft')+
  button('close',g.closed?'Heropen|Reopen|إعادة الفتح':'Stop reacties|Pause replies|وقف الردود','quiet')+
  button('delete','Spel wissen|Delete game|حذف اللعبة','quiet'))
+ if($('#album'))click('#album',()=>album(g,0))
  if($('#party'))click('#party',()=>{celebrate();notes([392,523,659,784,880,784,659,523,587,659,784,1047])})
  if($('.sky'))g.rows.forEach((r,i)=>click('#star'+i,()=>{
  const detail=$('#remove'+i).closest('details')
  detail.open=true;detail.scrollIntoView({block:'center'});notes([659,880])
  }))
- if(!g.closed)click('#share',()=>share(url,'🐻 '+g.name+' · '+title(g.kind)))
+ if(!g.closed)click('#share',()=>share(url,g.name+' · '+t(inviteCopy[g.kind])))
  click('#backup',()=>prompt(t('Privélink — bewaar voor jezelf|Private link — keep secret|الرابط الخاص، خليه إلك'),base+'#restore/'+id+'/'+secret))
  click('#refresh',()=>action('manage'))
  click('#close',()=>action('toggle'))
@@ -336,7 +395,7 @@ function route(){
  if(page==='mine')return dashboard()
  if(page==='new'&&Object.hasOwn(games,id))return create(id)
  if(!['play','manage','restore'].includes(page))return home()
- screen('<div class="big">🐻</div>')
+ screen(`<div class="art">${tile(50)}</div>`)
  if(page==='play')return request({action:'play',id},play)
  const secret=page==='restore'?key:mine()[id]?.secret
  request({action:'manage',id,secret},g=>{
@@ -350,21 +409,28 @@ function route(){
 window.addEventListener('hashchange',route)
 
 const photoMap={
- quiz:[0,4,8,12,16,20,24,null,28,32,36,40,44],
- match:[null,null,null,null,null,null,null,null,null,null,[0,1],[8,9],[20,21],[36,38],[40,41],[12,14],[33,10],[44,28],[16,42],[11,34]],
- birthday:[36,[16,17,18,8]],
- pet:[[8,9,11]]
+ quiz:[0,4,8,12,16,20,24,64,28,32,36,40,44,68,72,76,80,84,88,92],
+ match:[96,98,100,102,104,106,108,110,120,[91,17],[0,1],[8,9],[20,21],[36,38],[40,41],[12,14],[33,10],[44,28],[16,42],[11,34]],
+ birthday:[36,[16,17,18,8],[61,63,62]],
+ stars:[[56,57,58],[115,119,58]],
+ letter:[[54,125,124],[52,31,126],[28,125,127]],
+ pet:[[8,9,11],116]
 }
 function photo(kind,i,j){
+ if(kind==='flags')return tile(112+j)
+ 
  const row=photoMap[kind]?.[i]
  const n=Array.isArray(row)?row[j]:row==null?null:row+j
  if(n==null)return ''
+ return tile(n)
+}
+function tile(n){
  return `<span class="tile" style="background-image:url(/bear/set${Math.floor(n/16)}.webp);background-position:${n%4*100/3}% ${Math.floor(n%16/4)*100/3}%"></span>`
 }
 function choices(kind,index,opts){
  return `<div class="choices tiles">${opts.map((o,j)=>{
  const pic=photo(kind,index,j)
- const label=pic?o.replace(/^\S+ /u,x=>/\p{Extended_Pictographic}/u.test(x)?'':x):o
+ const label=o
  return `<button type="button" class="soft pick" id="a${j}">${pic}<span>${esc(label)}</span></button>`
  }).join('')}</div>`
 }
@@ -401,56 +467,36 @@ function decorations(g){
 }
 
 
-// Layer a quiet bass and a music-box melody. Sound starts on a user gesture.
-const themes={
- quiz:[270,0,[0,4,7,12,9,7,4,null,2,5,9,12,11,7,2,null]],
- vote:[235,2,[7,7,null,4,9,null,7,4,0,4,7,null,12,9,7,null]],
- flags:[305,-2,[0,null,7,4,2,5,null,9,7,4,2,null,5,4,2,null]],
- match:[345,0,[4,7,11,12,null,9,7,4,5,9,12,16,14,null,11,7]],
- birthday:[245,5,[0,4,7,null,12,12,9,7,5,9,12,null,14,12,11,7]],
- stars:[430,3,[12,null,16,19,null,14,9,null,5,12,null,16,14,null,7,null]],
- pet:[280,0,[0,7,4,null,7,9,7,null,5,9,5,null,4,7,4,null]],
- letter:[420,-5,[4,null,7,12,11,null,9,4,5,9,null,12,7,4,2,null]],
- rain:[460,-3,[9,null,7,4,0,null,-3,null,5,4,2,null,0,null,-1,null]]
-}
-let beatTimer,bus,beat=0,previous
-function playBeat(){
- if(!bus)return
- if(previous!==musicKind){beat=0;previous=musicKind}
- const [ms,key,melody]=themes[musicKind]||themes.quiz
- function tone(n,volume,duration){
-   const o=audio.createOscillator(),v=audio.createGain(),now=audio.currentTime
-   o.frequency.value=261.63*2**((n+key)/12)
-   v.gain.setValueAtTime(.00001,now)
-   v.gain.exponentialRampToValueAtTime(volume,now+.025)
-   v.gain.exponentialRampToValueAtTime(.00001,now+duration)
-   o.connect(v).connect(bus)
-   o.start(now);o.stop(now+duration)
- }
- const note=melody[beat%16]
- if(note!=null){tone(note+12,.021,1.08);tone(note+24,.004,.38)}
- if(beat%4===0){
-   const bass=[0,-3,-7,-5,0,-8,-7,-5][Math.floor(beat/4)%8]
-   tone(bass-12,.034,ms*.006)
-   tone(bass+7,.009,ms*.005)
- }
- beat++
- beatTimer=setTimeout(playBeat,ms)
+
+let soundtrack,started=false,playingIndex=-1
+function mixChoice(){
+ return Number(localStorage.mixChoice??(localStorage.bearMusic==='off'?4:0))
 }
 function syncMusic(){
- const enabled=localStorage.bearMusic!=='off'&&!mute()
+ const enabled=mixChoice()!==4&&!mute()
  const btn=$('#music')
- if(btn){btn.textContent=enabled?'♫':'♩';btn.setAttribute('aria-pressed',String(enabled))}
- if(!enabled||document.hidden||!musicKind){
-   clearTimeout(beatTimer)
-   if(bus){bus.disconnect();bus=null}
- }else if(audio&&!bus){
-   bus=audio.createGain()
-   bus.connect(audio.destination)
-   playBeat()
+ if(btn)btn.textContent=enabled?'♫':'♩'
+ if(!enabled||document.hidden||!started){
+   soundtrack?.pause()
+   return
  }
+ const index=mixChoice()?mixChoice()-1:({birthday:2,pet:2,vote:2,stars:1,letter:1,rain:1}[musicKind]??0)
+ if(index!==playingIndex){
+   soundtrack?.pause()
+   soundtrack=new Audio('/bear/theme'+index+'.mp3')
+   soundtrack.loop=true
+   soundtrack.volume=.34
+   playingIndex=index
+ }
+ if(soundtrack.paused)soundtrack.play().catch(()=>{})
 }
-document.addEventListener('click',syncMusic)
+document.addEventListener('click',e=>{
+ if(e.target.closest('button,a'))started=true
+ if(!e.target.closest('#music,#mix')&&$('#mix')){
+   $('#mix').hidden=true
+   $('#music').setAttribute('aria-expanded','false')
+ }
+ syncMusic()
+})
 document.addEventListener('visibilitychange',syncMusic)
 route()
-

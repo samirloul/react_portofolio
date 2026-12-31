@@ -87,3 +87,19 @@ test('card selections are validated and letter choices cannot leak',async t=>{
  assert.equal(view.picks,undefined)
  assert.equal(view.letter,undefined)
 })
+test('Music gifts unlock separately and never include arbitrary URLs',async t=>{
+ const {run,open}=await setup(t)
+ const create={action:'create',kind:'birthday',name,unlock:2000,youtube:'https://youtu.be/AbC12345678?feature=shared'}
+ const g=await run(create)
+ const invite=await run({action:'play',id:g.id})
+ assert.equal(invite.treat,undefined)
+ const send={action:'send',id:g.id,name:'Luna',message:'Hi',answers:[],youtube:'https://music.youtube.com/watch?v=987654321AB&list=demo'}
+ for(const url of ['https://youtube.com.example.org/watch?v=987654321AB','javascript:alert(1)','https://youtu.be/x']){
+   await assert.rejects(run({...send,youtube:url}),/youtube/)
+ }
+ assert.equal((await run(send)).treat,'AbC12345678')
+ const read={action:'manage',...g}
+ assert.equal((await run(read)).rows,undefined)
+ open()
+ assert.equal((await run(read)).rows[0].track,'987654321AB')
+})
