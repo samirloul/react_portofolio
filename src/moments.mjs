@@ -1,8 +1,3 @@
-export const themes={
- auto:'Automatisch|Automatic|تلقائي',spring:'Lente|Spring|الربيع',summer:'Zomer|Summer|الصيف',
- autumn:'Herfst|Autumn|الخريف',winter:'Winter|Winter|الشتاء',ramadan:'Ramadan|Ramadan|رمضان',
- eid:'Eid|Eid|العيد',plain:'Rustig|Simple|هادئ'
-}
 export function season(date=new Date()){
  try{
    const fmt=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{month:'numeric',day:'numeric'})
@@ -19,10 +14,10 @@ export function period(hour=new Date().getHours()){
 }
 const greetings=['Goedemorgen|Good morning|صباح الخير','Goedemiddag|Good afternoon|نهارك سعيد','Goedenavond|Good evening|مساء الخير','Welterusten|Sweet dreams|تصبح على خير']
 const lines=['Een kopje koffie voor jou. Voor wie is de knuffel?|Coffee for you. Who gets the hug?|القهوة إلك، والحضن لمين؟','Wie zou jij nu bij je op het kleed willen hebben?|Who would you invite to our picnic?|مين حابب تعزم عالنزهة؟','De popcorn staat klaar. Wie kijkt er mee?|Popcorn’s ready. Who’s watching with you?|الفوشار جاهز، مين رح يحضر معك؟','Stuur iemand nog even een knuffel voor het slapen.|Send a bedtime hug to someone you miss.|ابعت حضن قبل النوم لحدا مشتاقله.']
-export function welcome(t,choice){
- const n=period(),theme=choice==='auto'?season():choice
+export function welcome(t,theme=season()){
+ const n=period()
  const special=theme==='ramadan'?'Ramadan mubarak|Ramadan Mubarak|رمضان مبارك':theme==='eid'?'Eid mubarak|Eid Mubarak|عيد مبارك':'Bruno & Lucia'
- return `<div class="moodbar"><span>${t(special)}</span><label>${t('Sfeer|Mood|الأجواء')} <select id="season">${Object.entries(themes).map(([v,label])=>`<option value="${v}" ${choice===v?'selected':''}>${t(label)}${v==='auto'?' · '+t(themes[season()]):''}</option>`).join('')}</select></label></div>
+ return `<div class="moodbar"><span>${t(special)}</span></div>
  <section class="hero hello"><div><h1>${t(greetings[n])}</h1><p>${t(lines[n])}</p>
  <a href="#new/hug" class="primary">${t('Stuur een knuffel|Send a Hug|ابعت حضن')} ↗</a>
  <a class="browse" href="#new/quiz">${t('Start een quiz|Start a quiz|ابدأ تحدّي')}</a></div>

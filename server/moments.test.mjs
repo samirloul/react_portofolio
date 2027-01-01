@@ -7,13 +7,14 @@ import {mkdtemp,rm} from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 
-test('Greetings and seasonal overrides',()=>{
+test('Greetings and automatic seasons',()=>{
  assert.deepEqual([4,5,11,12,17,18,21,22].map(period),[3,0,0,1,1,2,2,3])
  for(const [month,label] of [[0,'winter'],[3,'spring'],[6,'summer'],[9,'autumn']]){
    assert.equal(season(new Date(2026,month,12)),label)
  }
  const dates=Array.from({length:365},(_,day)=>season(new Date(2026,0,1+day)))
  assert.ok(dates.includes('eid')&&dates.includes('ramadan'))
+ assert.doesNotMatch(welcome(s=>s),/<select/)
  assert.match(welcome(s=>s.split('|')[2],'eid'),/عيد مبارك/)
 })
 test('Hug sharing, preview privacy, reply, disabling, deletion',async t=>{

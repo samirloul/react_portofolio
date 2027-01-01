@@ -17,7 +17,7 @@ const treats=[
  ['Wie maakte je aan het lachen toen je het nodig had? Bedank diegene.|Thank someone who made you laugh on a tough day.|اشكر حدا ضحكك بيوم صعب.',50],
  ['Bedenk samen één avontuur voor het nieuwe jaar.|Dream up one adventure together for the new year.|خططوا لمغامرة سوا بالسنة الجديدة.',125]
 ]
-export function winterScene({t,notes,tile,celebrate,initial,onToggle}){
+export function winterScene({t,notes,tile,celebrate,initial}){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  const scene=document.createElement('div')
  scene.id='winter-scene'
@@ -33,7 +33,10 @@ export function winterScene({t,notes,tile,celebrate,initial,onToggle}){
  const gifts=[]
  const field=snowField(innerWidth,innerHeight)
  function fit(){
-   const w=innerWidth,h=innerHeight
+   const viewport=window.visualViewport
+   const w=innerWidth,h=viewport?.scale===1?Math.round(viewport.height):innerHeight
+   document.body.style.setProperty('--visible',h+'px')
+   document.body.style.setProperty('--keyboard',Math.max(0,innerHeight-h-(viewport?.offsetTop||0))+'px')
    field.resize(w,h)
    const dpr=Math.min(devicePixelRatio||1,1.5)
    canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)
@@ -107,22 +110,20 @@ export function winterScene({t,notes,tile,celebrate,initial,onToggle}){
    fit();update(0)
    if(!reduced.matches)frame=requestAnimationFrame(draw)
  }
- function bind(button){
-   labels()
-   button.setAttribute('aria-pressed',String(enabled))
-   button.onclick=()=>{
-     enabled=!enabled
-     onToggle(enabled)
-     refresh();bind(button)
-     for(const img of document.querySelectorAll('.hero img'))img.src=cover()
-   }
- }
- const cover=()=>enabled?'/bear/winter.webp':'/bear/friends.webp'
  window.addEventListener('resize',refresh)
+ window.visualViewport?.addEventListener('resize',()=>{
+   refresh()
+   const input=document.activeElement
+   if(enabled&&input?.matches('input,textarea'))input.scrollIntoView({block:'nearest'})
+ })
+ window.visualViewport?.addEventListener('scroll',()=>{
+   const v=window.visualViewport
+   if(enabled&&v.scale===1)document.body.style.setProperty('--keyboard',Math.max(0,innerHeight-v.height-v.offsetTop)+'px')
+ })
  window.addEventListener('pagehide',()=>cancelAnimationFrame(frame))
  window.addEventListener('pageshow',refresh)
  document.addEventListener('visibilitychange',refresh)
  reduced.addEventListener?.('change',refresh)
  refresh()
- return {bind,cover,set(value){if(value!==enabled){enabled=value;refresh()}}}
+ return {labels,set(value){if(value!==enabled){enabled=value;refresh()}}}
 }

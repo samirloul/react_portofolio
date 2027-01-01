@@ -1,4 +1,4 @@
-import {themes,season,period,welcome,arrival,ambience} from './moments.mjs'
+import {season,period,welcome,arrival,ambience} from './moments.mjs'
 import './bear.css'
 import {cinema,bindCinema} from './cinema.mjs'
 import {startDuel} from './duel.mjs'
@@ -144,13 +144,11 @@ function screen(body,wide=false){
  root.innerHTML=`<header><a href="#home" class="brand">${tile(50)} Bearly Friends</a>
  <button id="music" aria-label="${t('Muziek|Music|موسيقى')}" aria-expanded="false">♫</button>
  <div id="mix" hidden>${field('Soundtrack|Soundtrack|الموسيقى',`<select id="track">${['Per spel|By game|حسب اللعبة','Velvet Café','Moon Letters','Sun Picnic','Uit|Off|إيقاف'].map((label,i)=>`<option value="${i}" ${i===mixChoice()?'selected':''}>${t(label)}</option>`).join('')}</select>`)}</div>
- <button id="snow" aria-label="${t('Winterthema|Winter theme|أجواء الشتاء')}">❄</button>
- <button id="theme"   aria-label="${t('Thema|Theme|المظهر')}">◐</button>
  <button id="sound" aria-label="${t('Geluid|Sound|الصوت')}">${mute()?'×':'◖))'}</button>
  <select aria-label="Language" id="lang">${langs.map(l=>`<option value="${l}" ${l===lang?'selected':''}>${l.toUpperCase()}</option>`).join('')}</select></header>
  <main class="${wide?'wide':'panel'}">${body}<div role="status" id="alert"></div></main>
  <footer><a href="#home">⌂ ${t('Spelen|Play|العب')}</a><a href="#mine">${t('Mijn links|My links|روابطي')}</a></footer>`
- winter.bind($('#snow'))
+ winter.labels()
  $('#lang').onchange=e=>{localStorage.bearLang=lang=e.target.value;route()}
  click('#music',()=>{
    $('#mix').hidden=!$('#mix').hidden
@@ -163,22 +161,23 @@ function screen(body,wide=false){
    syncMusic()
  }
  syncMusic()
- click('#sound',()=>{localStorage.bearMute=mute()?'0':'1';if(mute())window.speechSynthesis?.cancel();$('#sound').textContent=mute()?'×':'◖))';notes([660,880]);syncMusic()})
- click('#theme',()=>{localStorage.bearTheme=document.body.classList.toggle('dark')?'dark':''})
+ click('#sound',()=>{localStorage.bearMute=mute()?'0':'1';if($('#opening'))$('#opening').muted=mute();if(mute())window.speechSynthesis?.cancel();$('#sound').textContent=mute()?'×':'◖))';notes([660,880]);syncMusic()})
  root.scrollTop=0;scrollTo(0,0)
 }
-document.body.classList.toggle('dark',localStorage.bearTheme==='dark')
+const contrast=matchMedia('(prefers-color-scheme: dark)')
+const applyContrast=()=>document.body.classList.toggle('dark',contrast.matches)
+contrast.addEventListener?.('change',applyContrast)
+applyContrast()
 document.addEventListener('click',e=>{if(e.target.closest('button,a')&&!e.target.closest('.pick,.cinema,#premiere'))notes([625])})
 function home(){
  const {feature,strip}=cinema(t)
  musicKind='quiz'
- screen(`${welcome(t,mood)}
- ${feature}
+ screen(`${feature}
+ ${welcome(t,mood)}
  ${strip}
- ${activeMood()==='winter'?`<a class="seasonal" href="#new/winter">${landscape("train")}<div><b>${t('Winterquiz|Winter quiz|تحدي الشتا')}</b><small>${t('5 fotovragen|5 photos|٥ أسئلة بالصور')}</small></div><strong>↗</strong></a>`:`<a class="quiet" href="#new/winter">${t('Winterquiz|Winter quiz|تحدي الشتا')} ↗</a>`}
- <div class="row"><h2>${t('Kies je spel|Pick a game|اختار لعبتك')}</h2><a href="#mine">${t('Mijn links|My links|روابطي')} ↗</a></div>
+ ${mood==='winter'?`<a class="seasonal" href="#new/winter">${landscape("train")}<div><b>${t('Winterquiz|Winter quiz|تحدي الشتا')}</b><small>${t('5 fotovragen|5 photos|٥ أسئلة بالصور')}</small></div><strong>↗</strong></a>`:`<a class="quiet" href="#new/winter">${t('Winterquiz|Winter quiz|تحدي الشتا')} ↗</a>`}
+ <div id="gamesList" tabindex="-1" class="row"><h2>${t('Kies je spel|Pick a game|اختار لعبتك')}</h2><a href="#mine">${t('Mijn links|My links|روابطي')} ↗</a></div>
  <div class="grid">${Object.entries(games).filter(([k])=>k!=='winter').sort(([a],[b])=>Number(['day','duel'].includes(b))-Number(['day','duel'].includes(a))).map(([k,[emoji,label,sub,color]])=>`<a href="#new/${k}" style="background:${color}"><div class="cover">${cover(k)}</div><strong>${t(label)}</strong><small>${t(sub)}</small></a>`).join('')}</div>`,true)
- $('#season').onchange=e=>{selectMood(e.target.value);home()}
  releaseCinema=bindCinema({$,t,mute,syncMusic})
 }
 const count=()=>field('Ronde|Round|الجولة',`<select id="size"><option value="5">${t('5 vragen · snel|5 questions · quick|٥ أسئلة سريعة')}</option><option value="10">${t('10 vragen|10 questions|١٠ أسئلة')}</option><option value="20">${t('20 vragen|20 questions|٢٠ سؤال')}</option></select>`)
@@ -588,16 +587,17 @@ function mixChoice(){
 }
 let stopAir
 function syncMusic(){
+ const movie=$('#theatre')?.open||($('#opening')&&!$('#opening').paused)
  const enabled=mixChoice()!==4&&!mute()
  const btn=$('#music')
  if(btn)btn.textContent=enabled?'♫':'♩'
- if(stopAir&&(!$('#season')||!enabled||document.hidden||$('#theatre')?.open||mixChoice())){stopAir();stopAir=null}
- if(!enabled||document.hidden||!started||$('#theatre')?.open){
+ if(stopAir&&(!$('#opening')||!enabled||document.hidden||movie||mixChoice())){stopAir();stopAir=null}
+ if(!enabled||document.hidden||!started||movie){
    soundtrack?.pause()
    return
  }
- if($('#season')&&!mixChoice()&&!stopAir&&audio)stopAir=ambience(audio,period())
- const index=mixChoice()?mixChoice()-1:$('#season')?[0,2,0,1][period()]:musicKind==='hug'?1:({day:2,duel:0,winter:2,birthday:2,pet:2,vote:2,stars:1,letter:1,rain:1}[musicKind]??0)
+ if($('#opening')&&!mixChoice()&&!stopAir&&audio)stopAir=ambience(audio,period())
+ const index=mixChoice()?mixChoice()-1:$('#opening')?[0,2,0,1][period()]:musicKind==='hug'?1:({day:2,duel:0,winter:2,birthday:2,pet:2,vote:2,stars:1,letter:1,rain:1}[musicKind]??0)
  if(index!==playingIndex){
    soundtrack?.pause()
    soundtrack=new Audio('/bear/theme'+index+'.mp3')
@@ -616,16 +616,17 @@ document.addEventListener('click',e=>{
  syncMusic()
 })
 document.addEventListener('visibilitychange',syncMusic)
-let mood=Object.hasOwn(themes,localStorage.bearMood)?localStorage.bearMood:localStorage.bearWinter==='off'?'plain':'auto'
-const activeMood=()=>mood==='auto'?season():mood
-function selectMood(value){
- mood=localStorage.bearMood=value
- document.body.setAttribute('data-mood',activeMood())
- winter.set(activeMood()==='winter')
+let mood=season()
+const winter=winterScene({t,notes,tile,celebrate,initial:mood==='winter'})
+document.body.setAttribute('data-mood',mood)
+function refreshSeason(){
+ const next=season()
+ if(next===mood)return
+ mood=next
+ document.body.setAttribute('data-mood',mood)
+ winter.set(mood==='winter')
+ if($('#opening'))home()
 }
-const winter=winterScene({t,notes,tile,celebrate,initial:activeMood()==='winter',onToggle:on=>{
- selectMood(on?'winter':'plain')
- if($('#season'))home()
-}})
-selectMood(mood)
+setInterval(refreshSeason,60000)
+document.addEventListener('visibilitychange',refreshSeason)
 route()

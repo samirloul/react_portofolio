@@ -12,7 +12,7 @@ const files={
  '/bear/daylight.webp':'public/bear/daylight.webp',
  '/bear/letter.jpg':'public/bear/letter.jpg',
  '/cinema.mjs':'src/cinema.mjs',
- ...Object.fromEntries(['cover.webp',...Array.from({length:7},(_,i)=>['film'+i+'.mp4','film'+i+'.webp']).flat()].map(n=>['/cinema/'+n,'public/cinema/'+n])),
+ ...Object.fromEntries(['cover.webp',...Array.from({length:6},(_,i)=>['film'+(i+1)+'.mp4','film'+(i+1)+'.webp']).flat()].map(n=>['/cinema/'+n,'public/cinema/'+n])),
  '/snow.mjs':'src/snow.mjs','/duel.mjs':'src/duel.mjs','/winter.mjs':'src/winter.mjs','/bear.css':'src/bear.css','/bears.mjs':'src/bears.mjs','/questions.mjs':'src/questions.mjs',
  ...Object.fromEntries([...['together','surprise','champions','goodbye'].flatMap(k=>[k+'.mp4',k+'.webp']),'train.mp4','train.webp','lake.mp4','lake.webp','set9.webp','winter.webp','set8.webp','set3.webp','set4.webp','set5.webp','set6.webp','set7.webp','theme0.mp3','theme1.mp3','theme2.mp3','set0.webp','set1.webp','set2.webp','friends.webp','hug.mp4','dance.mp4','rain.mp4','cake.mp4'].map(n=>['/bear/'+n,'public/bear/'+n]))
 }
